@@ -49,4 +49,6 @@ railway up --detach && railway domain
 | 2026-12-14 | Eval runs C1 and C2 (variance) | $0.33 |
 | 2026-12-14 | Deploy smoke test (1 chat call) and eval run D on the corrected profile | $0.25 |
 | 2026-12-14 | Judge calibration (98 replies), eval run E (26 cases), calibration again after relabelling | $0.61 |
-| | **Running total** (sum of the runs' own usage accounting at list prices; check against the Console) | **$1.77** |
+| 2026-12-14 | Live tool check after deploy (1 chat call) | $0.02 |
+| 2026-12-14 | Background update: eval run F (29 cases) and calibration (114 replies) | $0.52 |
+| | **Running total** (sum of the runs' own usage accounting at list prices; check against the Console) | **$2.31** |

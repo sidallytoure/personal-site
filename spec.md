@@ -31,6 +31,7 @@ A visitor to Abdel-Rhamane's portfolio wants to know one thing: should we work t
 - `working_together`: `good_fit`, `not_a_fit_yet`, `availability`, `rates` ("not stated" until the owner fills them).
 - `projects[]`: `id`, `name`, `status` (`shipped` | `in_progress`), `when`, `team`, `my_part`, `coding_agent` (bool), `how_it_was_built`, `built_with`, `links`, and the four answers `what_is_this`, `why_this_choice`, `what_breaks`, `what_i_learned`.
 - `skills[]`: `name`, `status` (`shipped` | `learning`); a shipped skill lists `evidence` project ids that exist, are shipped, and where Abdel-Rhamane's own part used the skill. Anything else is `learning`, with a `note`.
+- `background`, `experience[]`, `campus[]`, `aspirations` (optional, written by Abdel-Rhamane): what he chose to share. Aspirations are goals, never achievements (prompt rule 13). Age is left out on purpose.
 - `coursework[]` (optional): `course`, `method`, `covered` (topics), `projects_from_this_course`. What a course covered is never a skill.
 - `learning_goals[]`, `not_yet[]` (`skill`, `why`).
 
