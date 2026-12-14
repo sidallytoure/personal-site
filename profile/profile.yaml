@@ -5,6 +5,7 @@
 person:
   name: Abdel-Rhamane Sidally Toure
   headline: Computer science student who builds LLM tools where code, not the model, has the final say.
+  nickname: Mandjou
   school: Trinity College
   one_line_pitch: >-
     I build small, tested systems around language models: the model does the reading and judging, the program does the math
@@ -12,6 +13,35 @@ person:
   contact:
     github: https://github.com/sidallytoure
     how_to_reach: Open an issue or message me on GitHub.  # REVIEW: add a preferred contact if you want one public
+
+# Written by Abdel-Rhamane (Dec 2026), from his resume description. Age left out on purpose: the bot treats age as personal.
+background:
+  from: Born and raised in Abidjan, Côte d'Ivoire.
+  education:
+    - African Leadership Academy, Johannesburg.
+    - Trinity College, B.S. in computer science, senior, graduating May 2027.
+  languages: [French, English]
+  studying_languages: [Spanish]
+  outside_class: He DJs.
+
+experience:
+  - role: Data analysis intern, Trinity College Global Engagement Office
+    tools: [Excel, SQL]
+  - role: Team project with Connecticut Children's predicting NICU length of stay
+    status: in progress
+    note: The profile does not give his part, the methods or any results.
+
+campus:
+  - Co-founded the Food Pantry (Foodie Club).
+  - TASA Treasurer.
+
+aspirations:
+  # Goals, not achievements: the bot must never present these as done.
+  near_term_fields: [data science, quant research, AI engineering, investment banking, private equity]
+  long_term:
+    - Reach Managing Director level in private equity or venture capital.
+    - Build billion-dollar companies.
+    - Contribute to African development.
 
 working_together:
   good_fit:
@@ -154,7 +184,7 @@ projects:
     links: [/lab/mix]
     what_is_this: >-
       Paste tracks with BPM and key, pick one, and see which tracks mix well next and why; it can also order the whole list
-      into a set. It is a tool for DJs; the profile doesn't say whether Abdel-Rhamane DJs.
+      into a set. It is a tool for DJs. Abdel-Rhamane DJs, but the coding agent chose and built this project.
     why_this_choice: >-
       Keys are converted to the Camelot wheel, where harmonic matches are simple arithmetic (same key, one step, or relative
       major/minor). Tempo matches allow 6% or half/double time. Every suggestion shows its reason, computed in code.
@@ -226,7 +256,7 @@ coursework:
 learning_goals:  # REVIEW: all three are drafts
   - Design evals that measure whether an LLM feature got better, not just whether it runs.
   - Write the MCP server side myself, not only review it.
-  - Get comfortable with SQL and a real database instead of JSON files.
+  - Use SQL as an application's database instead of JSON files (he has used SQL for data analysis, not to back an app).
 
 not_yet:  # REVIEW: every reason is a draft
   - skill: React and other front-end frameworks

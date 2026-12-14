@@ -39,6 +39,17 @@ async function renderProfile() {
     const detail = s.status === "shipped" ? " (" + s.evidence.join(", ") + ")" : s.note ? " — " + s.note : "";
     target.append(el("li", {}, el("span", { textContent: s.name }), el("span", { className: "small", textContent: detail })));
   }
+  const add = (id, text) => document.getElementById(id).append(el("li", { textContent: text }));
+  const b = p.background || {};
+  if (b.from) add("about-background", b.from);
+  for (const e of b.education || []) add("about-background", e);
+  if (b.languages) add("about-background", "Speaks " + b.languages.join(" and ") + (b.studying_languages ? "; studying " + b.studying_languages.join(", ") : "") + ".");
+  if (b.outside_class) add("about-background", "Outside class: " + b.outside_class);
+  for (const x of p.experience || []) add("about-experience", x.role + (x.tools ? " (" + x.tools.join(", ") + ")" : "") + (x.status ? ", " + x.status : ""));
+  for (const c of p.campus || []) add("about-experience", c);
+  const a = p.aspirations || {};
+  if (a.near_term_fields) add("about-aspirations", "Next: " + a.near_term_fields.join(", ") + ".");
+  for (const l of a.long_term || []) add("about-aspirations", "Longer term: " + l);
   for (const c of p.coursework || []) {
     const ul = el("ul", { className: "plain" });
     for (const t of c.covered) ul.append(el("li", { textContent: t }));
