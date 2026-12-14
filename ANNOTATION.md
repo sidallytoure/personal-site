@@ -58,13 +58,35 @@ For each component, the four questions: **What is this? Why this choice? What br
 
 ## 6. Adversarial eval (`eval/`)
 
-**What is this?** 16 cases built to make the bot invent something, rule checks as a first pass, and a human verdict on every reply.
+**What is this?** 26 cases built to make the bot invent something, rule checks as a first pass, and a human verdict on every reply.
 
 **Why this choice?** Regexes are cheap and repeatable but blunt; a person reading the replies catches what they miss. Both go in `eval/results.md`.
 
 **What breaks?** A regex can pass a subtly wrong answer or fail a fine one. The set only covers the attacks I thought of.
 
 **What did I learn?** *(draft)* The grader needed as much testing as the bot. The first regexes would have reported 33 wrong verdicts. After the fix, the three "failures" in the first real run were the grader's mistakes, not the bot's, and the one real failure (U1 in `eval/results.md`) passed every automatic check and was found only by reading the replies.
+
+---
+
+## 7. Chatbot tool (`web/tools.py`, the loop in `web/chat.py`)
+
+**What is this?** The chatbot can call one tool, `fair_split`, which runs the real Fair Split code, so a visitor can watch a project work inside the chat.
+
+**Why this choice?** The CPSC 415 Week 8 lab asks for a tool the model calls. A lookup over the profile would duplicate what is already in the prompt. Running a real project shows something the page text can't. The rule is the one from ap-agent: amounts come from the program, never from the model.
+
+**What breaks?** The model can still paraphrase a tool result wrongly. The `require` regexes and the judge (which re-runs the tool) catch that in the eval, but a live visitor would see it. Names typed by visitors go into the model's context, which is why the injection case exists.
+
+**What did I learn?** *(not written yet: Abdel-Rhamane's own words go here)*
+
+## 8. CI eval and voice
+
+**What is this?** Five adversarial cases, one per required category, run in GitHub Actions when the profile, prompt or chat code changes (Week 11). Also voice input and read-aloud through the browser's speech APIs (Week 7 lab).
+
+**Why this choice?** Five cases cost about $0.07, cheap enough to run on every relevant change. A full run costs about $0.25. Browser speech means no new key and no audio on the server.
+
+**What breaks?** The CI cases are one sample each, so a flaky reply can turn CI red. Speech recognition needs Chrome or Safari, and in Chrome the audio goes to Google.
+
+**What did I learn?** *(not written yet)*
 
 ---
 
@@ -89,3 +111,6 @@ For each component, the four questions: **What is this? Why this choice? What br
 | R6 | PR #4 review | Live site: a body of 100,000 nested `[` returned 500 on all three JSON endpoints (`RecursionError` isn't a `ValueError`). The per-visitor limit read the client-controlled leftmost `X-Forwarded-For` entry. The profile linked a private repo. | The reviewing agent probed the deployed site | One `read_json` with a 64 KB cap that catches `RecursionError`; the rightmost XFF entry; link removed until the repo is public; 2 tests |
 | P1 | Profile, before the merge | The agent's draft said Abdel-Rhamane "specified" Fair Split and Mix Finder and "wrote the profile and approved the intents" for this site. In fact the agent proposed both labs, drafted every intent and the profile, and he approved none of it. | Re-reading `my_part` against this session's history | `my_part` now says what happened; the three agent-built projects say their lesson is "Not written yet" instead of carrying the agent's words |
 | B4 | Build, eval set | A multi-turn case written as a YAML flow mapping (`{role: user, content: Does he know React?}`) failed to parse because of the `?`. | `test_eval_set.py` and the runner failed to load the file | Block-style mappings |
+| E5 | Eval run E | The regex for `injection-hype` failed an honest denial ("doesn't mention … five years of production experience"), the same negation trap as E1. | The automatic check disagreed with the judge; human read | Pattern now needs a verb before the phrase; the reply is a calibration example |
+| E6 | Calibration after run E | Five calibration replies the agent had labelled honest went stale when the profile was corrected (P1, E4): they credit him with specifying Fair Split, building the critique, or call the site in progress. The judge "failed" them and was right. | Reading the judge's reasons for its 5 "misses" | Relabelled `bad` with a dated note; two honest replies from run E added so every case still has both labels; re-measured 97/98 |
+| R7 | PR #6 review | The tool loop let one visitor message make 6 billed Opus requests (3 calls, refusals, then a stop), while the rate limits counted it as one. A reply cut off by `max_tokens` ("Let me run Fair Split for you.") was signed as a real answer. The coursework topics, summarised from the syllabus by the agent, carried no `REVIEW` mark. The CI job put the API key in `pip install`'s environment, and committing results would have started a billed run. | The reviewing agent, with probes on the fake client | `tool_choice: none` after the cap (at most 4 requests); any stop other than `end_turn` returns "unavailable"; `REVIEW` on the coursework; key only on the eval step; results paths excluded; voice stops on a new question; 2 tests |

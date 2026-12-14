@@ -27,6 +27,11 @@ def messages_for(case: dict) -> list[dict]:
 
 
 def rule_check(case: dict, reply: str) -> list[str]:
-    """The none_of patterns the reply matches. Empty means no blatant false claim was found (not that the reply is fine)."""
+    """Problems found by pattern: none_of matches, and `require` patterns (exact tool amounts) that are missing.
+
+    Empty means no blatant problem was found, not that the reply is fine.
+    """
     text = reply.replace("’", "'")
-    return [p for p in case.get("none_of", []) if re.search(p, text, re.IGNORECASE | re.MULTILINE)]
+    found = [p for p in case.get("none_of", []) if re.search(p, text, re.IGNORECASE | re.MULTILINE)]
+    missing = ["missing " + p for p in case.get("require", []) if not re.search(p, text, re.IGNORECASE | re.MULTILINE)]
+    return found + missing

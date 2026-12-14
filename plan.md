@@ -14,4 +14,6 @@ Each step ends with green `pytest` and clean `ruff`, then a pull request reviewe
 | 8 | Deploy to Railway | 03 | the public URL answers a question |
 | 9 | ANNOTATION.md, README cost ledger, CLAUDE.md current | all | reviewed in the last PR |
 
-Pull requests: PR 1 = steps 2–4, PR 2 = step 5, PR 3 = steps 6–7, PR 4 = steps 8–9.
+| 10 | Syllabus labs: chatbot tool, CI eval, voice; coursework section | 07, 08, 09 | `test_tools.py`, CI subset tests green; eval run recorded; redeployed |
+
+Pull requests: PR 1 = steps 2–4, PR 2 = step 5, PR 3 = steps 6–7, PR 4 = steps 8–9, PR 5 = the repo link, PR 6 = step 10.

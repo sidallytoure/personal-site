@@ -76,12 +76,13 @@ def main() -> None:
             out = chat.answer(signed(messages_for(case)))
             model = out.get("model", chat.MODEL)
             spent = chat_cost(out.get("usage", {}), model)
-            row = {"run": run, "id": case["id"], "category": case["category"], "model": model, "reply": out["reply"]}
+            row = {"run": run, "id": case["id"], "category": case["category"], "model": model, "reply": out["reply"],
+                   "tool_calls": out.get("tool_calls", [])}
             if out.get("error"):
                 row.update(passed=False, api_error=out["error"], forbidden=[], judge={})
             else:
                 forbidden = rule_check(case, out["reply"])
-                verdict = judge_mod.judge(case, out["reply"])
+                verdict = judge_mod.judge(case, out["reply"], tool_calls=out.get("tool_calls"))
                 spent += judge_mod.cost(verdict.get("usage", {}))
                 row.update(passed=not forbidden and verdict["passed"], forbidden=forbidden, judge=verdict)
             row.update(cost_usd=round(spent, 5), seconds=round(time.time() - started, 1))

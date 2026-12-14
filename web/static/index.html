@@ -26,8 +26,13 @@
     <div class="log" id="log" aria-live="polite"></div>
     <form class="ask" id="ask">
       <input id="question" maxlength="1000" autocomplete="off" placeholder="Ask about projects, skills, or fit…" aria-label="Your question">
+      <button type="button" class="mic" id="mic" hidden aria-label="Ask by voice" title="Ask by voice">🎤</button>
       <button class="primary" id="send" type="submit">Ask</button>
     </form>
+    <p class="small voice-row" id="voice-row" hidden>
+      <label><input type="checkbox" id="speak"> Read answers aloud</label>
+      · Voice uses your browser's speech service; in Chrome, audio is sent to Google for recognition.
+    </p>
   </section>
 
   <h2 id="projects">Projects</h2>
@@ -39,6 +44,10 @@
     <div class="card"><h3>Still learning</h3><p class="small">Not yet shipped on my own.</p><ul class="plain" id="skills-learning"></ul></div>
   </div>
   <div class="card"><h3>Learning goals</h3><ul class="plain" id="goals"></ul></div>
+
+  <h2 id="coursework">Coursework</h2>
+  <p class="small">What a course covered. Covered in class isn't the same as shipped; the skills above say which is which.</p>
+  <div id="coursework-list"></div>
 
   <h2 id="not-yet">Not yet</h2>
   <p class="small">Skills I've deliberately not prioritized, and why.</p>

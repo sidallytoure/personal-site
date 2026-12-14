@@ -204,6 +204,25 @@ skills:
     status: learning
     note: Used on ap-agent (team) and this site.
 
+coursework:
+  # What a course COVERED. Not skills and not shipped work: the bot must say "his course covered X".
+  # REVIEW: the course title is Abdel-Rhamane's; method and covered topics are the agent's summary of the course syllabus
+  # (github.com/kousen/ai-integration-course/blob/main/syllabus.md). Confirm or cut each one.
+  # REVIEW: add the Claude Academy certificates you completed and the labs you did, if you want them listed.
+  - course: "CPSC-415-01-F26: Special Topics: AI Integration"
+    method: >-
+      Every project is built with a coding agent and submitted as an artifact chain: intent, spec, plan, tests, reviewed pull
+      requests and annotation.
+    covered:
+      - Calling models through REST APIs and SDKs, including local open-source models
+      - Working inside a coding-agent harness (plan mode, context files, permissions, hooks, subagents, skills)
+      - Prompting, structured output and small regression evals
+      - Retrieval-augmented generation (RAG)
+      - Vision, image generation and audio models
+      - Tool use, the Model Context Protocol (MCP) and agent loops
+      - Cost, safety, provenance and ethics of AI-integrated software
+    projects_from_this_course: [product-listing-generator, ap-agent, this-site]
+
 learning_goals:  # REVIEW: all three are drafts
   - Design evals that measure whether an LLM feature got better, not just whether it runs.
   - Write the MCP server side myself, not only review it.
