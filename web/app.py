@@ -1,5 +1,6 @@
 """The portfolio site: page, profile, chat, and the two labs."""
 
+import json
 import logging
 import os
 from pathlib import Path
@@ -22,10 +23,30 @@ app.state.limits = chat.Limits()
 app.state.answer = chat.answer  # tests swap in a fake, so no test is ever billed
 
 
+MAX_BODY_BYTES = 64 * 1024  # a full 12-message conversation is under 16 KB
+
+
 def visitor_id(request: Request) -> str:
-    # Railway sets X-Forwarded-For; the first address is the visitor. A visitor can spoof it, so the daily total cap is the backstop.
-    forwarded = request.headers.get("x-forwarded-for", "")
-    return forwarded.split(",")[0].strip() or (request.client.host if request.client else "unknown")
+    # Railway's edge appends the address it saw to X-Forwarded-For, so the RIGHTMOST entry is the one a client can't forge.
+    # (The leftmost is whatever the client sent; PR #4 review.) The daily total cap remains the backstop.
+    forwarded = [part.strip() for part in request.headers.get("x-forwarded-for", "").split(",") if part.strip()]
+    return forwarded[-1] if forwarded else (request.client.host if request.client else "unknown")
+
+
+async def read_json(request: Request):
+    """The parsed body, or None for anything unusable: too large, not JSON, or nested deep enough to raise RecursionError."""
+    declared = request.headers.get("content-length", "")
+    if declared.isdigit() and int(declared) > MAX_BODY_BYTES:
+        return None
+    body = b""
+    async for chunk in request.stream():
+        body += chunk
+        if len(body) > MAX_BODY_BYTES:
+            return None
+    try:
+        return json.loads(body)
+    except (ValueError, RecursionError):
+        return None
 
 
 @app.get("/")
@@ -55,10 +76,9 @@ def get_profile():
 
 @app.post("/api/chat")
 async def post_chat(request: Request):
-    try:
-        body = await request.json()
-    except ValueError:
-        return JSONResponse({"error": "Send JSON: {\"messages\": [...]}."}, status_code=400)
+    body = await read_json(request)
+    if body is None:
+        return JSONResponse({"error": "Send JSON: {\"messages\": [...]}, under 64 KB."}, status_code=400)
     try:
         messages = chat.validate(body.get("messages") if isinstance(body, dict) else None)
     except chat.ChatError as e:
@@ -95,10 +115,7 @@ async def post_mix(request: Request):
 
 
 async def _json(request: Request) -> dict | None:
-    try:
-        body = await request.json()
-    except ValueError:
-        return None
+    body = await read_json(request)
     return body if isinstance(body, dict) else None
 
 

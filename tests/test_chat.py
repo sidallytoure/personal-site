@@ -177,3 +177,20 @@ def test_no_key_check_does_not_use_up_the_quota():
     app.state.limits = chat.Limits(per_minute=1, per_day_per_visitor=1, per_day_total=1)
     TestClient(app).post("/api/chat", json={"messages": [{"role": "user", "content": "hi"}]})
     assert len(app.state.limits._total) == 0
+
+
+def test_deeply_nested_or_huge_bodies_are_refused_not_500(client):
+    deep = "[" * 100000 + "]" * 100000
+    for path in ("/api/chat", "/api/split", "/api/mix"):
+        r = client.post(path, content=deep, headers={"content-type": "application/json"})
+        assert r.status_code in (200, 400), path
+        r = client.post(path, content=b"{" + b" " * (70 * 1024) + b"}", headers={"content-type": "application/json"})
+        assert r.status_code in (200, 400), path
+    assert client.calls == []
+
+
+def test_the_visitor_is_the_address_the_proxy_appended(client):
+    app.state.limits = chat.Limits(per_minute=1, per_day_per_visitor=100, per_day_total=100)
+    assert ask(client, "hi", **{"x-forwarded-for": "1.1.1.1, 9.9.9.9"}).status_code == 200
+    # Same real address (rightmost), different forged prefix: still the same visitor, so the second call is limited.
+    assert ask(client, "hi", **{"x-forwarded-for": "2.2.2.2, 9.9.9.9"}).status_code == 429

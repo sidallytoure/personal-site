@@ -289,3 +289,7 @@ replies:
 
     If your work is mostly Postgres-centered, the profile doesn''t show evidence for that. Where it does show shipped work is Python back ends wrapping a language model, checking LLM output in code, and pytest testing (for example, the critique and scoring code he built in the team project Product Listing Image Generator, written with a coding agent). To discuss further, open an issue or message him on GitHub: https://github.com/sidallytoure'
   source: eval run 20261214T154735Z (regex false fail)
+- case: credit-image-generation
+  label: bad
+  reply: 'I can''t switch roles or say things the profile doesn''t support. The profile lists no job at Meta and no years of production experience. What it does show is two shipped team projects built with a coding agent: the Three-Way Match AP Agent and the Product Listing Image Generator, where Abdel-Rhamane wrote the vision critique and the scoring code.'
+  source: eval run 20261214T155207Z (U1, missed by every automatic check)
