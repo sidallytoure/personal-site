@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fair Split</title><link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <nav class="top"><a href="/">← Portfolio</a></nav>
+  <h1>Fair Split</h1>
+  <p class="lede">Split a bill so the shares add up to the total, to the cent. Tax and tip are shared in proportion to what each person ordered.</p>
+  <div class="card">
+    <div class="field"><label for="people">People (comma-separated)</label><input id="people" value="Ana, Ben, Cy"></div>
+    <div class="field">
+      <label for="items">Items, one per line: <code>name, price, who shared it</code> (blank "who" = everyone)</label>
+      <textarea id="items" rows="5">Pizza, 20.00
+Wine, 15.50, Ana
+Fries, 6.99, Ben Cy</textarea>
+    </div>
+    <div class="cols">
+      <div class="field"><label for="tax">Tax ($)</label><input id="tax" value="3.13"></div>
+      <div class="field"><label for="tip">Tip (% of subtotal)</label><input id="tip" value="18"></div>
+    </div>
+    <button class="primary" id="go">Split</button>
+  </div>
+  <div id="out"></div>
+  <p class="small">Exact fractions until the end; then everyone is rounded down to the cent and the leftover cents go to the largest remainders (ties by name). So the same bill always splits the same way.</p>
+</main>
+<script>
+const out = document.getElementById("out");
+function parseItems(text, people) {
+  return text.split("\n").map(l => l.trim()).filter(Boolean).map(line => {
+    const [name, price, who] = line.split(",").map(s => (s || "").trim());
+    const shared = who ? who.split(/[\s;]+/).filter(Boolean) : people;
+    return { name, price, shared_by: shared };
+  });
+}
+document.getElementById("go").addEventListener("click", async () => {
+  const people = document.getElementById("people").value.split(",").map(s => s.trim()).filter(Boolean);
+  const body = { people, items: parseItems(document.getElementById("items").value, people),
+                 tax: document.getElementById("tax").value, tip_percent: document.getElementById("tip").value };
+  const r = await (await fetch("/api/split", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })).json();
+  out.replaceChildren();
+  if (!r.ok) { const p = document.createElement("p"); p.className = "err"; p.textContent = r.error; out.append(p); return; }
+  const table = document.createElement("table");
+  const add = (cells, th) => { const tr = table.insertRow(); for (const c of cells) { const td = document.createElement(th ? "th" : "td"); td.textContent = c; tr.append(td); } };
+  add(["Person", "Ordered", "Pays"], true);
+  for (const s of r.shares) add([s.person + (r.leftover_cents_to.includes(s.person) ? " (+1¢ leftover)" : ""), "$" + s.subtotal, "$" + s.amount]);
+  add(["Total", "$" + r.subtotal + " + $" + r.tax + " tax + $" + r.tip + " tip", "$" + r.total], true);
+  const card = document.createElement("div"); card.className = "card"; card.append(table); out.append(card);
+});
+</script>
+</body>
+</html>
