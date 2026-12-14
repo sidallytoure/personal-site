@@ -1,5 +1,7 @@
 # Abdel-Rhamane Sidally Toure: portfolio
 
+**Live: https://web-production-31eadd91.up.railway.app**
+
 A portfolio whose chatbot answers one question, **should we work together?**, using only [profile/profile.yaml](profile/profile.yaml), and says so when the profile doesn't cover something. Also on the site: two lab projects, [Fair Split](labs/fairsplit.py) and [Mix Finder](labs/mixfinder.py).
 
 The chain: [intent/](intent/), [spec.md](spec.md), [plan.md](plan.md), [tests/](tests/), the pull requests with reviewer findings, [eval/results.md](eval/results.md), [ANNOTATION.md](ANNOTATION.md), [CLAUDE.md](CLAUDE.md).
@@ -23,9 +25,9 @@ Results, human verdicts and the failures that weren't fixed: [eval/results.md](e
 
 ## Deploy (Railway)
 ```bash
-railway login && railway init            # once
-railway variables --set ANTHROPIC_API_KEY=...
-railway up
+railway login && railway init --name personal-site       # once
+railway add --service web                                  # once; then set ANTHROPIC_API_KEY and CHAT_SIGNING_KEY as variables
+railway up --detach && railway domain
 ```
 
 ## Cost ledger

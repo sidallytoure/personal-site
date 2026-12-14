@@ -90,7 +90,7 @@ projects:
 
   - id: this-site
     name: This portfolio and its chatbot
-    status: in_progress  # becomes shipped in the deploy pull request
+    status: shipped
     when: 2026-12
     team: []
     # REVIEW: confirm
@@ -98,7 +98,7 @@ projects:
     coding_agent: true
     how_it_was_built: Written by a coding agent (Claude Code) from my intents, spec and review.
     built_with: Python, FastAPI, the Anthropic API (Claude), plain HTML and JavaScript, pytest, Railway.
-    links: []
+    links: [https://web-production-31eadd91.up.railway.app, https://github.com/sidallytoure/personal-site]
     what_is_this: >-
       This page. A chatbot answers one question, "should we work together?", using only this profile, and refuses to make
       things up.
@@ -114,7 +114,7 @@ projects:
 
   - id: fair-split
     name: Fair Split
-    status: in_progress  # becomes shipped in the deploy pull request, with the site
+    status: shipped
     when: 2026-12
     team: []
     # REVIEW: confirm
@@ -138,7 +138,7 @@ projects:
 
   - id: mix-finder
     name: Mix Finder
-    status: in_progress  # becomes shipped in the deploy pull request, with the site
+    status: shipped
     when: 2026-12
     team: []
     # REVIEW: confirm

@@ -82,7 +82,7 @@ Grading has three layers:
 `anthropic` (model calls), `fastapi` + `uvicorn` (site), `pyyaml` (profile), `httpx` (FastAPI's TestClient), `pytest`, `ruff`. See `requirements.txt`.
 
 ## 11. Deployment
-Railway, one service, `railway.json`. Start: `uvicorn web.app:app --host 0.0.0.0 --port $PORT`. Health check `/health`. Secrets, set as Railway variables: `ANTHROPIC_API_KEY`, and `CHAT_SIGNING_KEY` (any long random string) so conversations survive a redeploy.
+Railway, one service (`web` in project `personal-site`), live at https://web-production-31eadd91.up.railway.app. Railpack builds it; its start command is in `railpack.json` (Railpack does not read `railway.json`'s), and `railway.json` keeps the health check and restart policy. Start: `uvicorn web.app:app --host 0.0.0.0 --port $PORT`. Health check `/health`. Secrets, set as Railway variables: `ANTHROPIC_API_KEY`, and `CHAT_SIGNING_KEY` (any long random string) so conversations survive a redeploy.
 
 ## 12. Known limits
 - The rule checks in the eval are regexes; a reply can pass while being subtly wrong, or fail while being fine. That is why every reply gets a human verdict.

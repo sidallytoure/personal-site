@@ -7,6 +7,7 @@ Abdel-Rhamane's portfolio: a FastAPI site whose chatbot answers "should we work 
 - Never add a fact about Abdel-Rhamane anywhere but `profile/profile.yaml`, and never add one he hasn't confirmed. Suggestions go in a `# REVIEW` comment, which the model never sees.
 - Never weaken a grounding rule in `web/prompt.py` to make an eval case pass. Fix the profile or record the failure in `eval/results.md`.
 - Never edit `eval/questions.yaml` patterns to turn a real failure into a pass. A pattern that is genuinely wrong may be fixed, with the reason in `eval/results.md`.
+- Never mark a project `shipped` before it is deployed or released.
 - Never put a private detail (email, phone, address, age, grades, salary) in the profile.
 
 ## Commands
@@ -18,7 +19,9 @@ uvicorn web.app:app --reload # http://127.0.0.1:8000 (chat needs ANTHROPIC_API_K
 python eval/calibrate.py                  # judge calibration estimate (at most about $1.40)
 python eval/run_eval.py --runs 1          # eval estimate (at most about $1.20 a run)
 python eval/run_eval.py --runs 1 --yes    # BILLED
+railway up --detach                       # deploy (project personal-site, service web); start command lives in railpack.json
 ```
+Live site: https://web-production-31eadd91.up.railway.app. Secrets are Railway variables (`ANTHROPIC_API_KEY`, `CHAT_SIGNING_KEY`); never print them.
 
 ## Conventions
 - Money is exact: `Fraction`/`Decimal`, rounded once, at the end (`labs/fairsplit.py`).
