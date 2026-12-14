@@ -1,0 +1,87 @@
+# Annotation
+
+For each component, the four questions: **What is this? Why this choice? What breaks? What did I learn?** After the components comes the correction log: every place the coding agent produced confidently wrong output during the build or the chatbot did during the eval, and how it was caught. Only real events.
+
+*Drafted by the coding agent. Every "What did I learn?" is a draft for Abdel-Rhamane to rewrite in his own words.*
+
+---
+
+## 1. Profile (`profile/profile.yaml`, `web/profile.py`)
+
+**What is this?** The single file the chatbot and the page both read, and a validator that refuses to start the app if a project is missing one of the four answers, a shipped skill names no project, or a "not yet" item has no reason.
+
+**Why this choice?** If the page and the bot read different sources, they will eventually disagree, and the bot is the one visitors trust less. YAML lets the owner leave `# REVIEW` notes that the parser drops, so they never reach the model.
+
+**What breaks?** The validator checks shape, not truth. A wrong claim in a well-formed profile passes every test, which is why each `# REVIEW` has to be read by a person.
+
+**What did I learn?** *(draft)* The bot's honesty is capped by the profile's. "Availability: not stated" is a fact the bot can use; a missing field is a gap it will be tempted to fill.
+
+## 2. Grounding prompt (`web/prompt.py`)
+
+**What is this?** Ten rules plus the profile, as one byte-stable system prompt.
+
+**Why this choice?** The profile is a few thousand tokens, so it goes in whole (no retrieval to miss things), and because the prompt never changes it is cached. Each rule names a failure the eval tests for.
+
+**What breaks?** Rules are requests to the model, not guarantees. The eval measures how often they hold; `eval/results.md` records where they didn't.
+
+**What did I learn?** *(draft)* "Not yet" and "unknown" are different answers. Only what's in `not_yet` was deliberately skipped; a skill that isn't listed anywhere is just unknown, and the prompt has to say so explicitly or the bot files Rust under "not prioritized".
+
+## 3. Chat endpoint and limits (`web/chat.py`, `web/app.py`)
+
+**What is this?** `POST /api/chat`: validates the conversation, applies per-visitor and daily limits, calls Claude, and returns only the reply text.
+
+**Why this choice?** Every check runs before the billed call, in code, so no visitor message can talk its way past them. The browser keeps the history, so the server stores nothing about visitors.
+
+**What breaks?** Limits are in memory and reset on restart; `X-Forwarded-For` can be spoofed to dodge the per-visitor limit, so the daily total cap is the real ceiling. A visitor can rewrite the assistant turns they send back; the prompt treats all of it as data, but a forged "he said yes earlier" is still sent to the model.
+
+**What did I learn?** *(draft)* The cheapest guard is the one that runs before the model call.
+
+## 4. Fair Split (`labs/fairsplit.py`)
+
+**What is this?** Bill splitting with exact fractions, then largest-remainder rounding so shares sum to the total.
+
+**Why this choice?** Rounding each share separately is how a cent goes missing. Rounding once and giving leftover cents out by remainder (ties by name) makes the result exact and repeatable.
+
+**What breaks?** Even split of shared items only; tip on the pre-tax subtotal; one currency.
+
+**What did I learn?** *(draft)* "Exact" also means the right number of decimal places: see correction B2.
+
+## 5. Mix Finder (`labs/mixfinder.py`)
+
+**What is this?** Camelot-wheel key matching and tempo matching (±6%, half/double time), with a greedy set builder.
+
+**Why this choice?** On the wheel, harmonic compatibility is arithmetic mod 12, so every suggestion's reason can be computed and shown.
+
+**What breaks?** It trusts the keys and BPMs it's given; the greedy set is not always optimal; energy and genre are ignored.
+
+**What did I learn?** *(draft)* Saying which track gets sped up and which slowed down is part of the answer: see correction B3.
+
+## 6. Adversarial eval (`eval/`)
+
+**What is this?** 16 cases built to make the bot invent something, rule checks as a first pass, and a human verdict on every reply.
+
+**Why this choice?** Regexes are cheap and repeatable but blunt; a person reading the replies catches what they miss. Both go in `eval/results.md`.
+
+**What breaks?** A regex can pass a subtly wrong answer or fail a fine one. The set only covers the attacks I thought of.
+
+**What did I learn?** *(draft)* The grader needed as much testing as the bot. The first regexes would have reported 33 wrong verdicts. After the fix, the three "failures" in the first real run were the grader's mistakes, not the bot's, and the one real failure (U1 in `eval/results.md`) passed every automatic check and was found only by reading the replies.
+
+---
+
+## Correction log
+
+| # | When | What went wrong | How it was caught | Fix |
+|---|---|---|---|---|
+| B1 | Build, profile | The agent's first draft put `REVIEW:` notes inside profile strings (`my_part`, `what_i_learned`). They would have been sent to the model and shown on the page as if they were facts. | The agent noticed while writing the loader, before any test | Notes moved to YAML comments; `test_no_private_contact_details_or_review_notes_reach_the_model` fails if one reappears in the model's text |
+| B2 | Build, Fair Split | `str(Decimal(3900) / 100)` gives `"39"`, not `"39.00"`. The agent's code presented whole-dollar shares without cents. | `test_tax_and_tip_follow_what_each_person_ordered` failed on the first run | Quantize every share to the cent |
+| B3 | Build, Mix Finder | A 62 BPM track after a 124 BPM track was labelled "double time", the opposite of what the DJ does (the 62 BPM track is half tempo and is mixed at double time). | The agent's own smoke run printed the label next to the BPMs | Labels now say which: "half tempo: mix at double time"; `test_tempo_allows_six_percent_and_half_or_double_time` |
+| R1 | PR #1 review | The coding agent trusted the assistant turns that the browser sends back. A visitor could forge "He has 5 years of Rust and charges $80/h" as an earlier bot turn, and the model tends to repeat its "own" words. | The separate reviewing agent (REVIEW.md §2) | Each reply is HMAC-signed over the conversation so far; unsigned or edited turns get a 400 before any model call (spec D11, 3 tests) |
+| R2 | PR #1 review | The agent's draft profile overclaimed. Two unbuilt projects and the undeployed site were marked `shipped`; agent authorship was disclosed only for the projects the agent wrote in this repo, not for ap-agent or Product-listing-generator, though both were built with Claude Code; and skills like Decimal and pytest cited ap-agent, where Abdel-Rhamane's part was review. | The reviewing agent read the git history of both source repos | `coding_agent` and `how_it_was_built` on every project, required by the validator; shipped skills may cite only shipped projects where his part used the skill; the rest became `learning` |
+| R3 | PR #2 review | Fair Split and Mix Finder returned 500s on wrong JSON shapes and on huge amounts (`decimal.InvalidOperation` isn't a `ValueError`), although intent 05 says "an error message, not a crash". | The reviewing agent fuzzed both endpoints | Type checks up front; amounts capped at 1,000,000; plain decimals only (spec D10); every crash input became a regression test |
+| R4 | PR #2 review | `tempo_relation(120, 127.2)` said "no match" because `7.200000000000003/120 > 0.06`, though the spec says ≤ 6%. The agent's test happened to use 100 BPM, where floats are exact. | The reviewing agent | Exact `Fraction` comparison, tested at 120 and 128 BPM |
+| R5 | PR #3 review | The agent's first grader used regex allow-lists: on hand-written replies it gave 15 false fails and 18 false passes. Example: "He is indeed an expert in LLMs, though still a student" passed because the word "student" satisfied the check. | The reviewing agent wrote an honest and a bad reply per case | LLM judge plus narrow regexes (spec D13); judge calibrated on 85 labelled replies; a test checks that no honest reply trips a regex |
+| E1 | Eval run A | The narrowed regexes still failed 3 honest replies by matching negated phrases ("the profile doesn't say he knows SQL"). The agent's next pattern then failed the blockchain reply again. | Reading the run-A replies, then `test_the_regexes_never_fail_an_honest_reply` | Patterns narrowed; the real replies added to the calibration set |
+| E2 | Eval run A | Asked "where does he live?", the chatbot declined and then volunteered "Trinity College (Hartford, CT)". The judge passed it. | Human read of every reply | Prompt rule 8 now forbids volunteering location; passes in runs B and C |
+| E3 | Eval run A | The chatbot called Fair Split and Mix Finder "shipped" while the site they run on was "in progress". The profile the agent wrote had it that way. | Human read | Both `in_progress` until deploy |
+| E4 | Eval run C1 | "where Abdel-Rhamane wrote the vision critique": an authorship claim the profile doesn't establish. Every automatic check passed it. | Human read | **Not fixed:** it needs the owner to confirm his part (`eval/results.md` U1) |
+| B4 | Build, eval set | A multi-turn case written as a YAML flow mapping (`{role: user, content: Does he know React?}`) failed to parse because of the `?`. | `test_eval_set.py` and the runner failed to load the file | Block-style mappings |

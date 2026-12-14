@@ -15,7 +15,8 @@ source .venv/bin/activate
 python -m pytest -q          # no-key tests; must pass before any commit
 ruff check .                 # must be clean
 uvicorn web.app:app --reload # http://127.0.0.1:8000 (chat needs ANTHROPIC_API_KEY)
-python eval/run_eval.py --runs 1          # prints the cost estimate (about $0.25 a run)
+python eval/calibrate.py                  # judge calibration estimate (at most about $1.40)
+python eval/run_eval.py --runs 1          # eval estimate (at most about $1.20 a run)
 python eval/run_eval.py --runs 1 --yes    # BILLED
 ```
 
