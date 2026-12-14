@@ -5,7 +5,7 @@
 person:
   name: Abdel-Rhamane Sidally Toure
   headline: Computer science student who builds LLM tools where code, not the model, has the final say.
-  school: Trinity College (Hartford, CT)  # REVIEW: confirm you want the school public
+  school: Trinity College
   one_line_pitch: >-
     I build small, tested systems around language models: the model does the reading and judging, the program does the math
     and enforces the rules, and a person makes the decisions that matter.
@@ -32,10 +32,12 @@ projects:
     status: shipped
     when: 2026-11 to 2026-12
     team: [Kuany Kuany, Jeevan Gowda Kumaraswamy, Abdel-Rhamane Sidally Toure]
-    # REVIEW: my_part below is the agent's reading of the git history
+    # Evidence: commits 565f120 (intent approvals) and cbd4dd5 (the vendor-query fix) in Kuany4953/ap-agent.
     my_part: >-
       I checked intents 01-03 (three-way match, payment gate, holds and vendor queries) against the code before approving
-      them, and in the review of PR #4 I moved the rule about who a vendor query may be addressed to out of the prompt and into code.
+      them. When the review of PR #4 found that intent 03's rule (blocked vendors, vendor mismatches and suspected duplicates
+      never get a vendor email) was not enforced by the server, I made the server enforce it and added a test for each case,
+      working with the coding agent.
     coding_agent: true
     how_it_was_built: >-
       A team of three working with a coding agent (Claude Code) under a spec; much of the code was written by the agent and
@@ -54,19 +56,20 @@ projects:
       The eval's own grader was wrong twice: once it reported a model failing when the key had run out of credit, and once it
       counted "nothing has been paid" as a payment. The agent's tool-call cap (60) is close to what a run uses (55), so a bigger
       dataset needs the cap revisited. The skill's wording changed the order of tool calls.
-    # REVIEW: draft, rewrite in your words
     what_i_learned: >-
-      A rule in the spec that the code doesn't enforce isn't a rule yet. In the review of PR #4 I found the vendor-query
-      recipient rule written down but not checked in code, and we moved it into the server.
+      A rule in the spec that the code doesn't enforce isn't a rule yet. Intent 03 said which problems never get a vendor
+      email, but the tool accepted all of them until the server checked it.
 
   - id: product-listing-generator
     name: Product Listing Image Generator
     status: shipped
     when: 2026-10 to 2026-11
     team: [Kuany Kuany, Jeevan Gowda Kumaraswamy, Abdel-Rhamane Sidally Toure]
-    # REVIEW: git shows critic.py and critique_parser.py committed by Kuany; this ownership comes from plan.md and ANNOTATION.md. Confirm.
+    # Evidence: plan.md assigns these components to me; the code commits are Kuany's, co-authored by Claude; ae895b9 is my annotation.
     my_part: >-
-      The vision critique (app/critic.py) and the code that checks the critique and computes the score (app/critique_parser.py).
+      I owned the vision critique (app/critic.py) and the code that checks the critique and computes the score
+      (app/critique_parser.py): the team plan assigned them to me, and I wrote their "What did I learn?". The code itself was
+      written by the coding agent and committed from a teammate's branch, so I don't claim to have written it.
     coding_agent: true
     how_it_was_built: >-
       A team of three working with a coding agent (Claude Code) under a spec; each of us owned components and reviewed the
@@ -93,10 +96,11 @@ projects:
     status: shipped
     when: 2026-12
     team: []
-    # REVIEW: confirm
-    my_part: I wrote the profile, approved the intents and reviewed the pull requests; the coding agent (Claude Code) wrote the code.
+    my_part: >-
+      I set the requirements and answered the coding agent's questions. The agent (Claude Code) drafted the intents, this
+      profile and the code from my request and my repositories, and separate reviewing agents reviewed each pull request.
     coding_agent: true
-    how_it_was_built: Written by a coding agent (Claude Code) from my intents, spec and review.
+    how_it_was_built: Written by a coding agent (Claude Code); each pull request was reviewed by a separate agent.
     built_with: Python, FastAPI, the Anthropic API (Claude), plain HTML and JavaScript, pytest, Railway.
     links: [https://web-production-31eadd91.up.railway.app]  # add the repo once it is public
     what_is_this: >-
@@ -108,19 +112,20 @@ projects:
     what_breaks: >-
       The bot can still word a hedge as a claim; the test set catches the patterns I thought of, not all of them. The rate limit
       is in memory, so it resets when the server restarts.
-    # REVIEW: draft, rewrite in your words
+    # REVIEW: replace with your own lesson; until then the bot says there isn't one yet
     what_i_learned: >-
-      Grounding is mostly about the source, not the prompt. When the profile said less, the bot guessed more.
+      Not written yet: Abdel-Rhamane hasn't added his own lesson for this project.
 
   - id: fair-split
     name: Fair Split
     status: shipped
     when: 2026-12
     team: []
-    # REVIEW: confirm
-    my_part: I specified it (intent 05) and reviewed it; the coding agent (Claude Code) wrote the code and tests.
+    my_part: >-
+      I asked for two small extra projects for this site; the coding agent (Claude Code) chose this one, wrote its intent
+      (05), and wrote the code and tests.
     coding_agent: true
-    how_it_was_built: Written by a coding agent (Claude Code) from my intent; a second agent reviewed it and the fixes are in PR #2.
+    how_it_was_built: Written by a coding agent (Claude Code); a second agent reviewed it and the fixes are in PR #2.
     built_with: Python (fractions, Decimal), FastAPI, plain JavaScript.
     links: [/lab/split]
     what_is_this: >-
@@ -131,20 +136,20 @@ projects:
     what_breaks: >-
       It splits a shared item evenly; it can't do "I had two of the three slices". Tip is a percentage of the pre-tax subtotal
       only. One currency, two decimal places.
-    # REVIEW: draft, rewrite in your words
+    # REVIEW: replace with your own lesson; until then the bot says there isn't one yet
     what_i_learned: >-
-      Rounding each share on its own is where a cent disappears; you round once, and decide on purpose who gets
-      the leftover.
+      Not written yet: Abdel-Rhamane hasn't added his own lesson for this project.
 
   - id: mix-finder
     name: Mix Finder
     status: shipped
     when: 2026-12
     team: []
-    # REVIEW: confirm
-    my_part: I specified it (intent 06) and reviewed it; the coding agent (Claude Code) wrote the code and tests.
+    my_part: >-
+      I asked for two small extra projects for this site; the coding agent (Claude Code) chose this one, wrote its intent
+      (06), and wrote the code and tests.
     coding_agent: true
-    how_it_was_built: Written by a coding agent (Claude Code) from my intent; a second agent reviewed it and the fixes are in PR #2.
+    how_it_was_built: Written by a coding agent (Claude Code); a second agent reviewed it and the fixes are in PR #2.
     built_with: Python, FastAPI, plain JavaScript.
     links: [/lab/mix]
     what_is_this: >-
@@ -156,37 +161,42 @@ projects:
     what_breaks: >-
       It trusts the key and BPM you give it; it doesn't analyze audio. The set order is greedy, so it isn't always the best
       possible order. Energy and genre are ignored.
-    # REVIEW: draft, rewrite in your words
+    # REVIEW: replace with your own lesson; until then the bot says there isn't one yet
     what_i_learned: >-
-      Once the wheel is numbers, "does this mix?" is arithmetic with a wrap-around, and the wrap from 12 to 1
-      is exactly where the first bug was.
+      Not written yet: Abdel-Rhamane hasn't added his own lesson for this project.
 
 skills:
   # A skill is "shipped" only if the evidence project is one where my own part used it.
   - name: Python
     status: shipped
-    evidence: [product-listing-generator]
-  - name: Calling LLM APIs (OpenRouter) and checking their output in code (parsing, validating, scoring)
-    status: shipped
-    evidence: [product-listing-generator]
+    evidence: [ap-agent]  # cbd4dd5 changes server/ap_server.py
   - name: Testing with pytest, including fakes so tests never call a paid API
-    status: shipped  # REVIEW: confirm you wrote tests for the critic and the parser
+    status: shipped
+    evidence: [ap-agent]  # cbd4dd5 adds tests to tests/test_gate.py
+  - name: Designing how LLM output is checked in code (yes/no checklists, parsing, a score computed in code, not by the model)
+    status: shipped
     evidence: [product-listing-generator]
   - name: Spec-first work with a coding agent (intents, specs, reviewing its pull requests)
     status: shipped
-    evidence: [ap-agent, product-listing-generator]
+    evidence: [ap-agent, product-listing-generator, this-site, fair-split, mix-finder]
+  - name: Reviewing code against its spec
+    status: shipped
+    evidence: [ap-agent, this-site]
+  - name: Calling LLM APIs (OpenRouter, Anthropic)
+    status: learning
+    note: My projects call them, but the calling code was written by a coding agent.
   - name: FastAPI back ends
     status: learning
     note: Used in team projects and in this site, which a coding agent wrote; my own part wasn't the web layer.
   - name: Exact money arithmetic (Decimal, rounding once)
     status: learning
-    note: Reviewed it in ap-agent; my own part there wasn't the arithmetic code.
+    note: Reviewed it in ap-agent; Fair Split uses it, but a coding agent wrote that code.
   - name: Grounded chatbots and adversarial evals
     status: learning
-    note: This site is the first one; see its project entry.
+    note: This site is the first one; a coding agent wrote it from my intents.
   - name: MCP servers
     status: learning
-    note: Built as a team in ap-agent; my own part was review and intents, not the server code.
+    note: Built as a team in ap-agent; my own code change there was a check inside one tool, not the server itself.
   - name: Front-end JavaScript
     status: learning
     note: Plain JavaScript for small pages; no framework.

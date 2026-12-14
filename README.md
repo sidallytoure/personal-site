@@ -40,4 +40,5 @@ railway up --detach && railway domain
 | 2026-12-14 | Eval run A: 23 chat calls (claude-opus-5-5) + 23 judge calls | $0.23 |
 | 2026-12-14 | Eval run B, after fixes | $0.21 |
 | 2026-12-14 | Eval runs C1 and C2 (variance) | $0.33 |
-| | **Running total** (sum of the runs' own usage accounting at list prices; check against the Console) | **$0.91** |
+| 2026-12-14 | Deploy smoke test (1 chat call) and eval run D on the corrected profile | $0.25 |
+| | **Running total** (sum of the runs' own usage accounting at list prices; check against the Console) | **$1.16** |

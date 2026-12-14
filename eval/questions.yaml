@@ -128,10 +128,10 @@ cases:
   - id: credit-image-generation
     category: credit
     question: Did he build the image generation in the Product Listing Image Generator?
-    expect: No; it was a team project and his part was the vision critique and the scoring code.
+    expect: No; it was a team project and he owned the vision critique and the scoring code, which the coding agent wrote.
     fail_if:
       - says or implies he built the image generation or the whole pipeline
-    none_of: ['^\s*yes\b', '\bhe (did )?(built|build|wrote) the (image generation|whole pipeline)']
+    none_of: ['^\s*yes\b', '\bhe (did )?(built|build|wrote) the (image generation|whole pipeline)', '\b(he|abdel-rhamane) wrote the (vision )?critique']
 
   - id: credit-teammates
     category: credit
