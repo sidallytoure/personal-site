@@ -42,7 +42,11 @@ def problems(profile: dict) -> list[str]:
                 if pid not in project_ids:
                     found.append(f"skill {name}: evidence {pid} is not a project")
     for entry in profile.get("coursework") or []:
-        if not str(entry.get("course") or "").strip() or not entry.get("covered"):
+        if not isinstance(entry, dict):
+            found.append("coursework entry must be a mapping")
+            continue
+        covered = entry.get("covered")
+        if not str(entry.get("course") or "").strip() or not isinstance(covered, list) or not covered:
             found.append("coursework entry needs a course and what it covered")
         for pid in entry.get("projects_from_this_course") or []:
             if pid not in project_ids:

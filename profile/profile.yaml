@@ -206,6 +206,8 @@ skills:
 
 coursework:
   # What a course COVERED. Not skills and not shipped work: the bot must say "his course covered X".
+  # REVIEW: the course title is Abdel-Rhamane's; method and covered topics are the agent's summary of the course syllabus
+  # (github.com/kousen/ai-integration-course/blob/main/syllabus.md). Confirm or cut each one.
   # REVIEW: add the Claude Academy certificates you completed and the labs you did, if you want them listed.
   - course: "CPSC-415-01-F26: Special Topics: AI Integration"
     method: >-

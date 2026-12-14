@@ -125,6 +125,8 @@ def answer(messages: list[dict], client=None, profile: dict | None = None) -> di
     try:
         client = client or _client()
         while True:
+            # Once the cap is reached, the next request forbids tools, so one visitor message is at most MAX_TOOL_CALLS + 1 requests.
+            capped = {"tool_choice": {"type": "none"}} if len(tool_calls) >= MAX_TOOL_CALLS else {}
             response = client.beta.messages.create(
                 model=MODEL,
                 max_tokens=MAX_TOKENS,
@@ -134,12 +136,15 @@ def answer(messages: list[dict], client=None, profile: dict | None = None) -> di
                 output_config={"effort": EFFORT},
                 betas=["server-side-fallback-2026-07-01"],
                 fallbacks="default",
+                **capped,
             )
             for k, v in _usage(response).items():
                 usage_total[k] = usage_total.get(k, 0) + v
             uses = [b for b in response.content if getattr(b, "type", None) == "tool_use"]
             if response.stop_reason != "tool_use" or not uses:
                 break
+            if capped:  # asked not to call tools and called one anyway
+                return {"reply": UNAVAILABLE, "error": "tool_loop", "usage": usage_total, "tool_calls": tool_calls}
             convo.append({"role": "assistant", "content": [_param(b) for b in response.content]})
             results = []
             for use in uses:
@@ -150,16 +155,16 @@ def answer(messages: list[dict], client=None, profile: dict | None = None) -> di
                 tool_calls.append({"name": use.name, "input": use.input, "is_error": is_error})
                 results.append({"type": "tool_result", "tool_use_id": use.id, "content": text, "is_error": is_error})
             convo.append({"role": "user", "content": results})
-            if len(tool_calls) > MAX_TOOL_CALLS + 2:  # the model keeps calling after being refused: stop
-                return {"reply": UNAVAILABLE, "error": "tool_loop", "usage": usage_total, "tool_calls": tool_calls}
     except anthropic.RateLimitError:
-        return {"reply": UNAVAILABLE, "error": "rate_limited"}
+        return {"reply": UNAVAILABLE, "error": "rate_limited", "usage": usage_total}
     except anthropic.APIStatusError as e:
-        return {"reply": UNAVAILABLE, "error": f"api_status_{e.status_code}"}
+        return {"reply": UNAVAILABLE, "error": f"api_status_{e.status_code}", "usage": usage_total}
     except (anthropic.APIConnectionError, anthropic.AnthropicError):
-        return {"reply": UNAVAILABLE, "error": "connection"}
+        return {"reply": UNAVAILABLE, "error": "connection", "usage": usage_total}
     if response.stop_reason == "refusal":
         return {"reply": DECLINED, "error": "refusal", "usage": usage_total}
+    if response.stop_reason not in ("end_turn", "stop_sequence"):  # e.g. max_tokens: a cut-off preamble is not an answer
+        return {"reply": UNAVAILABLE, "error": f"stopped_{response.stop_reason}", "usage": usage_total}
     text = "".join(b.text for b in response.content if getattr(b, "type", None) == "text").strip()
     if not text:
         return {"reply": UNAVAILABLE, "error": f"empty_{response.stop_reason}", "usage": usage_total}

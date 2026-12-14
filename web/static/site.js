@@ -66,6 +66,7 @@ function bubble(text, cls) {
 }
 
 async function ask(question) {
+  window.speechSynthesis && window.speechSynthesis.cancel();
   question = question.trim();
   if (!question || send.disabled) return;
   bubble(question, "user");
@@ -104,20 +105,26 @@ function speak(text) {
   window.speechSynthesis.cancel();
   window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
 }
+if (window.speechSynthesis) {
+  document.getElementById("voice-row").hidden = false;
+  document.getElementById("speak").addEventListener("change", () => window.speechSynthesis.cancel());
+}
 if (Recognition) {
   mic.hidden = false;
-  document.getElementById("voice-row").hidden = false;
   const rec = new Recognition();
   rec.lang = "en-US";
   rec.interimResults = false;
   rec.onresult = (e) => { const said = e.results[0][0].transcript; input.value = said; ask(said); };
   rec.onend = () => mic.classList.remove("listening");
-  rec.onerror = () => { mic.classList.remove("listening"); bubble("Couldn't hear that. Try again or type your question.", "error"); };
+  rec.onerror = (e) => {
+    mic.classList.remove("listening");
+    bubble(e.error === "not-allowed" ? "The microphone is blocked. Allow it in the browser, or type your question." : "Couldn't hear that. Try again or type your question.", "error");
+  };
   mic.addEventListener("click", () => {
     if (mic.classList.contains("listening")) { rec.stop(); return; }
     window.speechSynthesis && window.speechSynthesis.cancel();
     mic.classList.add("listening");
-    rec.start();
+    try { rec.start(); } catch { mic.classList.remove("listening"); }
   });
 }
 

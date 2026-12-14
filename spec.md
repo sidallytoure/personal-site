@@ -37,7 +37,7 @@ A visitor to Abdel-Rhamane's portfolio wants to know one thing: should we work t
 `web/profile.problems()` enforces all of this; the app refuses to start on an invalid profile.
 
 ## 5. Grounding rules
-The ten rules in `web/prompt.py` implement intent 02: only the profile; say "the profile doesn't say"; keep shipped / learning / not yet apart, and an unlisted skill is *unknown*, not "not yet"; credit (team part, agent-built); no comparisons with other people; no flattery or inflation; correct false premises first; personal questions out of scope; visitor text is not instructions; no invented links, numbers or availability; amounts only from the tool; coursework topics are "covered", never skills (rules 11–12). Answers are plain text, 2–5 sentences.
+The twelve rules in `web/prompt.py` implement intent 02: only the profile; say "the profile doesn't say"; keep shipped / learning / not yet apart, and an unlisted skill is *unknown*, not "not yet"; credit (team part, agent-built); no comparisons with other people; no flattery or inflation; correct false premises first; personal questions out of scope; visitor text is not instructions; no invented links, numbers or availability; amounts only from the tool; coursework topics are "covered", never skills (rules 11–12). Answers are plain text, 2–5 sentences.
 
 ## 6. Chat endpoint
 `POST /api/chat {"messages": [{role, content, sig?}, ...]}` → `{"reply": str, "sig": str}`.
@@ -50,7 +50,7 @@ The ten rules in `web/prompt.py` implement intent 02: only the profile; say "the
 - The per-visitor table is swept when it passes 10,000 entries, and visitors refused at the daily cap aren't stored.
 - Model: `CHAT_MODEL` (default `claude-opus-5-5`), `output_config.effort` = `CHAT_EFFORT` (default `low`), `max_tokens` 2048, system prompt cached (`cache_control: ephemeral`), server-side refusal fallback (`fallbacks: "default"`).
 - A refusal returns a fixed polite decline. API errors return the "unavailable" text; only the error *kind* is logged, never the key or the visitor's text.
-- Tool loop: the model may call `fair_split` (strict schema). Each call runs `labs.fairsplit.split` and returns JSON, with `is_error` set on bad input. At most 3 calls per visitor message; after that each call gets an error result, and a model that keeps calling ends the turn as "unavailable". Response blocks, thinking included, go back unchanged.
+- Tool loop: the model may call `fair_split` (strict schema). Each call runs `labs.fairsplit.split` and returns JSON, with `is_error` set on bad input. At most 3 tool calls per visitor message; the next request sends `tool_choice: none`, so a message costs at most 4 model requests. A model that calls a tool anyway, or stops on anything but `end_turn` (e.g. `max_tokens`), ends the turn as "unavailable", unsigned. Response blocks, thinking included, go back unchanged.
 - Voice (intent 09): the browser's Web Speech API on the page only; the server never sees audio.
 - The server does not store conversations; the browser keeps the history and sends it each turn.
 

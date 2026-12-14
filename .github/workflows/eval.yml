@@ -1,25 +1,43 @@
 name: eval
 # The billed CI eval (intent 08): five adversarial cases, about $0.07 a run.
-# Runs only when something that changes the bot's answers changes on main, or by hand.
+# Runs only when something that changes the bot's answers changes on main, or by hand. Never on pull requests.
 on:
   push:
     branches: [main]
-    paths: ["profile/**", "web/prompt.py", "web/chat.py", "web/tools.py", "eval/**"]
+    paths:
+      - "profile/**"
+      - "web/prompt.py"
+      - "web/chat.py"
+      - "web/tools.py"
+      - "web/profile.py"
+      - "labs/fairsplit.py"
+      - "requirements.txt"
+      - "eval/**"
+      - "!eval/results/**"
+      - "!eval/results.md"
+      - ".github/workflows/eval.yml"
   workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: eval
+  cancel-in-progress: true
 jobs:
   eval:
     runs-on: ubuntu-latest
     env:
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - run: pip install -r requirements.txt
+      - run: pip install -r requirements.txt   # no key in this step's environment
       - name: Skip without a key
-        if: env.ANTHROPIC_API_KEY == ''
+        if: env.HAS_KEY != 'true'
         run: echo "No ANTHROPIC_API_KEY secret; skipping the billed eval."
       - name: Five-case eval
-        if: env.ANTHROPIC_API_KEY != ''
+        if: env.HAS_KEY == 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: python eval/ci_eval.py

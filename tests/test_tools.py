@@ -75,6 +75,15 @@ def test_a_model_that_keeps_calling_tools_is_stopped():
     fake = Scripted([resp([use], "tool_use")] * (MAX_TOOL_CALLS + 5))
     out = chat.answer([{"role": "user", "content": "loop"}], client=fake)
     assert out["error"] == "tool_loop" and out["reply"] == chat.UNAVAILABLE
-    assert len(fake.requests) <= MAX_TOOL_CALLS + 3
-    refused = [c for c in out["tool_calls"][MAX_TOOL_CALLS:]]
-    assert refused and all(c["is_error"] for c in refused)
+    assert len(fake.requests) <= MAX_TOOL_CALLS + 1
+    assert fake.requests[-1].get("tool_choice") == {"type": "none"}
+    assert len(out["tool_calls"]) == MAX_TOOL_CALLS  # nothing past the cap is run
+
+
+def test_a_cut_off_reply_is_not_returned_as_an_answer():
+    """max_tokens mid-loop: the preamble "Let me run Fair Split" must not be signed as the answer."""
+    msg = SimpleNamespace(content=[SimpleNamespace(type="text", text="Let me run Fair Split for you.")], stop_reason="max_tokens",
+                          usage=None, model="m")
+    fake = Scripted([msg])
+    out = chat.answer([{"role": "user", "content": "split $10"}], client=fake)
+    assert out["reply"] == chat.UNAVAILABLE and out["error"] == "stopped_max_tokens"
