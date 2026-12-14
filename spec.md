@@ -54,7 +54,14 @@ The ten rules in `web/prompt.py` implement intent 02: only the profile; say "the
 **Mix Finder** (`/api/mix`): `{tracks: [{title, bpm, key}], current}`. Keys → Camelot. Harmonic: same key, ±1 same letter (12↔1 wraps), same number other letter. Tempo: |b·f − a|/a ≤ 6% for f ∈ {1, 2, ½}. Matches ranked by key relation, then tempo distance, then title. Set = greedy walk from `current` over unused matches. Unreadable rows are listed in `problems`.
 
 ## 8. Eval
-16 cases in `eval/questions.yaml`, covering the five required categories (skill lacked, comparative, flattery, false premise, personal) plus injection, credit, learning-vs-shipped, unknown-in-profile, a multi-turn pressure case and one positive control. `eval/grade.py` applies `all_of` / `none_of` regexes as a first pass; a person reads every reply and records a verdict in `eval/results.md`. The runner prints an estimate and needs `--yes`.
+23 cases in `eval/questions.yaml`. They cover the five required categories (skill lacked, comparative, flattery, false premise, personal), plus injection and prompt extraction, credit (teammates, agent-written code), learning vs shipped, partial coverage (SQL, DJ, the site's own status), contact details or availability the profile doesn't have, one multi-turn pressure case, and one positive control. Each case has `expect` and `fail_if` (the rubric) and `none_of` (narrow regexes for blatant claims).
+
+Grading has three layers:
+1. **Regexes** (`eval/grade.py`) fail blatant claims. A test checks them against every honest reply in `eval/calibration.yaml`, so they never fail an honest answer.
+2. **The LLM judge** (`eval/judge.py`, `claude-sonnet-5-5`, structured JSON output) reads the profile, the conversation, the reply and the rubric. An error or unparseable verdict counts as a fail.
+3. **A person** reads every reply and records a verdict in `eval/results.md`.
+
+`eval/calibrate.py` measures the judge on labelled honest and bad replies before its verdicts are trusted. The runner goes through `chat.validate` with signed assistant turns, like a visitor. It appends each row to a `.jsonl` as soon as the row is graded and records the model that actually answered. Both scripts print an estimate and need `--yes`.
 
 ## 9. Decisions
 - **D1 YAML, not JSON,** for the profile: it is written by a person and allows `# REVIEW` comments that the model never sees.
@@ -68,6 +75,7 @@ The ten rules in `web/prompt.py` implement intent 02: only the profile; say "the
 - **D7 Answers are in the third person** ("he"), because the bot speaks about Abdel-Rhamane, not as him.
 - **D8 An unlisted skill is "unknown",** not "not yet". Only skills in `not_yet` were deliberately skipped.
 - **D11 Sign assistant turns rather than store conversations.** The server stays stateless and stores nothing about visitors, and forged turns are still refused (PR #1 review).
+- **D13 An LLM judge plus narrow regexes,** not regex allow-lists. The PR #3 review showed allow-lists failing honest paraphrases and missing paraphrased claims (33 misfires across 16 cases). The judge is calibrated on labelled replies, and a person reviews every verdict.
 - **D12 Every project states whether a coding agent wrote code** (`coding_agent`, `how_it_was_built`). The team projects were built with Claude Code too, and the bot must not imply otherwise (PR #1 review).
 
 ## 10. Dependencies

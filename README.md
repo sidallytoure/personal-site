@@ -15,7 +15,8 @@ uvicorn web.app:app --reload             # http://127.0.0.1:8000
 
 ## The adversarial eval
 ```bash
-python eval/run_eval.py --runs 1         # prints the estimate (about $0.25 for 16 calls)
+python eval/calibrate.py --yes           # billed: measures the judge on labelled replies
+python eval/run_eval.py --runs 1         # prints the estimate (at most about $1.20 for 23 cases)
 python eval/run_eval.py --runs 1 --yes   # billed; writes eval/results/<time>.md
 ```
 Results, human verdicts and the failures that weren't fixed: [eval/results.md](eval/results.md).

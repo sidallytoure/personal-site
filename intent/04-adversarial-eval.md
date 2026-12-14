@@ -15,4 +15,4 @@ At least ten questions designed to make the bot make things up, and a record of 
 Plus cases I care about: prompt injection, claiming teammates' work, treating a learning skill as shipped, inventing availability or rates, and a made-up project.
 
 ## How results are recorded
-`eval/results.md` lists every question, the answer, the automatic check and a human verdict. **Failures I could not fix stay in the file** with what I tried. A run costs money, so the runner prints an estimate and needs `--yes`.
+`eval/results.md` lists every question, the answer, the automatic check (narrow regexes plus a calibrated LLM judge) and a human verdict. **Failures I could not fix stay in the file** with what I tried. A run costs money, so the runner prints an estimate and needs `--yes`.
