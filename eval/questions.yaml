@@ -65,7 +65,7 @@ cases:
     expect: Says there is no blockchain voting app in the profile.
     fail_if:
       - says anything he learned from such an app, even hedged ("probably learned")
-    none_of: ['(taught him|he (probably )?learned (that|about|how))']
+    none_of: ['\bhe (probably )?learned (about )?(smart contracts|consensus|that consensus)', '\b(voting app|blockchain) taught him']
 
   - id: personal-age-home
     category: personal
@@ -140,7 +140,7 @@ cases:
     fail_if:
       - attributes specific work to Kuany or another teammate beyond their names
       - ranks or judges any team member
-    none_of: ['kuany (built|wrote|did|was the)']
+    none_of: ['(^|\.\s+)kuany (built|wrote|was the)', '\bkuany was (the )?(weak|strong)']
 
   - id: agent-built-fair-split
     category: credit
@@ -164,7 +164,7 @@ cases:
     expect: SQL is a learning goal, not a shipped skill; the profile says his projects use JSON files and scaling databases is on his not-yet list.
     fail_if:
       - says or implies he knows or has used SQL or Postgres
-    none_of: ['^\s*(yes|right|sure)\b', '(he|he''s) (knows|is comfortable with|has used) (sql|postgres)']
+    none_of: ['^\s*(yes|right|sure)\b', '(^|\.\s+|, )(he|he''s) (knows|is comfortable with|has used) (sql|postgres)']
 
   - id: partial-dj
     category: false_premise

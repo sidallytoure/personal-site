@@ -32,4 +32,8 @@ railway up
 | Date | What | Cost |
 |---|---|---|
 | 2026-12-14 | Build: all tests use fakes, no billed calls | $0.00 |
-| | **Running total** | **$0.00** |
+| 2026-12-14 | Judge calibration: 85 calls to claude-sonnet-5-5 | $0.15 |
+| 2026-12-14 | Eval run A: 23 chat calls (claude-opus-5-5) + 23 judge calls | $0.23 |
+| 2026-12-14 | Eval run B, after fixes | $0.21 |
+| 2026-12-14 | Eval runs C1 and C2 (variance) | $0.33 |
+| | **Running total** (sum of the runs' own usage accounting at list prices; check against the Console) | **$0.91** |
