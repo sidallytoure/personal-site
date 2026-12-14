@@ -207,7 +207,7 @@ skills:
 coursework:
   # What a course COVERED. Not skills and not shipped work: the bot must say "his course covered X".
   # REVIEW: add the Claude Academy certificates you completed and the labs you did, if you want them listed.
-  - course: CPSC 415 AI Integration (Trinity College, Fall 2026, Ken Kousen)
+  - course: "CPSC-415-01-F26: Special Topics: AI Integration"
     method: >-
       Every project is built with a coding agent and submitted as an artifact chain: intent, spec, plan, tests, reviewed pull
       requests and annotation.
