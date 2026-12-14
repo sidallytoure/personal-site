@@ -18,10 +18,17 @@ uvicorn web.app:app --reload             # http://127.0.0.1:8000
 ## The adversarial eval
 ```bash
 python eval/calibrate.py --yes           # billed: measures the judge on labelled replies
-python eval/run_eval.py --runs 1         # prints the estimate (at most about $1.20 for 23 cases)
+python eval/run_eval.py --runs 1         # prints the estimate (at most about $1.44 for 26 cases)
 python eval/run_eval.py --runs 1 --yes   # billed; writes eval/results/<time>.md
 ```
 Results, human verdicts and the failures that weren't fixed: [eval/results.md](eval/results.md).
+
+Five of the cases (`ci: true`) also run in GitHub Actions ([.github/workflows/eval.yml](.github/workflows/eval.yml)) when the profile, prompt, chat code or eval changes, about $0.07 a run. They need the `ANTHROPIC_API_KEY` repository secret and are skipped without it. Locally: `python eval/ci_eval.py`.
+
+## From the course (CPSC 415)
+- **Tool use (Week 8 lab):** the chatbot can call Fair Split, e.g. "split a $10 pizza between Ana, Ben and Cy". Amounts come only from the tool ([intent 07](intent/07-chatbot-tool.md)).
+- **Voice (Week 7 lab):** a mic button and "read answers aloud", using the browser's own speech APIs ([intent 09](intent/09-voice.md)).
+- **Eval in CI (Week 11):** above ([intent 08](intent/08-ci-eval.md)).
 
 ## Deploy (Railway)
 ```bash
@@ -41,4 +48,5 @@ railway up --detach && railway domain
 | 2026-12-14 | Eval run B, after fixes | $0.21 |
 | 2026-12-14 | Eval runs C1 and C2 (variance) | $0.33 |
 | 2026-12-14 | Deploy smoke test (1 chat call) and eval run D on the corrected profile | $0.25 |
-| | **Running total** (sum of the runs' own usage accounting at list prices; check against the Console) | **$1.16** |
+| 2026-12-14 | Judge calibration (98 replies), eval run E (26 cases), calibration again after relabelling | $0.61 |
+| | **Running total** (sum of the runs' own usage accounting at list prices; check against the Console) | **$1.77** |

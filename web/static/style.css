@@ -52,3 +52,6 @@ th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line
 .row { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
 .err { color: var(--warn); }
 footer { margin-top: 64px; font-size: 0.85rem; color: var(--muted); }
+button.mic { font: inherit; border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 0 12px; cursor: pointer; }
+button.mic.listening { border-color: var(--warn); background: var(--warn-soft); }
+.voice-row { margin: 8px 0 0; }

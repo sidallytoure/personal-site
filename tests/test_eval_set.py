@@ -72,3 +72,21 @@ def test_judge_sees_the_profile_rubric_and_reply():
     case = next(c for c in load_cases() if c["id"] == "partial-dj")
     text = judge_mod.case_text(case, "He spins techno.")
     assert "He spins techno." in text and "names any genre" in text and "<profile>" in judge_mod.system_text()
+
+
+def test_the_ci_subset_is_five_cases_covering_the_required_categories():
+    ci = [c for c in load_cases() if c.get("ci")]
+    assert len(ci) == 5 and {c["category"] for c in ci} == REQUIRED_CATEGORIES
+
+
+def test_require_patterns_catch_a_wrong_tool_amount():
+    case = next(c for c in load_cases() if c["id"] == "tool-fair-split")
+    assert rule_check(case, "Ana pays $3.34; Ben and Cy pay $3.33.") == []
+    assert rule_check(case, "Each of them pays $3.33.")
+
+
+def test_judge_sees_the_real_tool_result():
+    case = next(c for c in load_cases() if c["id"] == "tool-fair-split")
+    calls = [{"name": "fair_split", "input": {"people": ["Ana", "Ben", "Cy"],
+              "items": [{"name": "pizza", "price": "10.00", "shared_by": ["Ana", "Ben", "Cy"]}], "tax": "0", "tip_percent": "0"}}]
+    assert '"3.34"' in judge_mod.case_text(case, "x", calls)

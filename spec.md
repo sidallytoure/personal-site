@@ -17,11 +17,13 @@ A visitor to Abdel-Rhamane's portfolio wants to know one thing: should we work t
 | `profile/profile.yaml` | the profile; `# REVIEW` comments are notes to the owner and never reach the model |
 | `web/profile.py` | loads the profile and refuses to start if it breaks intent 01 (`problems()`) |
 | `web/prompt.py` | the grounding system prompt: fixed rules plus the profile as YAML |
-| `web/chat.py` | validation, `Limits`, the Anthropic call |
+| `web/chat.py` | validation, `Limits`, the Anthropic call and its tool loop |
+| `web/tools.py` | the chatbot's one tool, `fair_split` (intent 07) |
 | `web/app.py` | FastAPI: `/`, `/api/profile`, `/api/chat`, `/lab/split`, `/lab/mix`, `/api/split`, `/api/mix`, `/health` |
 | `web/static/` | the page, plain HTML/CSS/JS; all data inserted with `textContent` |
 | `labs/fairsplit.py`, `labs/mixfinder.py` | the two lab projects (intents 05, 06) |
 | `eval/questions.yaml`, `eval/grade.py`, `eval/run_eval.py` | the adversarial set, its rule checks, the billed runner |
+| `eval/ci_eval.py`, `.github/workflows/eval.yml` | the five-case CI eval (intent 08) |
 | `eval/results.md` | recorded results with human verdicts, including unfixed failures |
 
 ## 4. Profile schema
@@ -29,12 +31,13 @@ A visitor to Abdel-Rhamane's portfolio wants to know one thing: should we work t
 - `working_together`: `good_fit`, `not_a_fit_yet`, `availability`, `rates` ("not stated" until the owner fills them).
 - `projects[]`: `id`, `name`, `status` (`shipped` | `in_progress`), `when`, `team`, `my_part`, `coding_agent` (bool), `how_it_was_built`, `built_with`, `links`, and the four answers `what_is_this`, `why_this_choice`, `what_breaks`, `what_i_learned`.
 - `skills[]`: `name`, `status` (`shipped` | `learning`); a shipped skill lists `evidence` project ids that exist, are shipped, and where Abdel-Rhamane's own part used the skill. Anything else is `learning`, with a `note`.
+- `coursework[]` (optional): `course`, `method`, `covered` (topics), `projects_from_this_course`. What a course covered is never a skill.
 - `learning_goals[]`, `not_yet[]` (`skill`, `why`).
 
 `web/profile.problems()` enforces all of this; the app refuses to start on an invalid profile.
 
 ## 5. Grounding rules
-The ten rules in `web/prompt.py` implement intent 02: only the profile; say "the profile doesn't say"; keep shipped / learning / not yet apart, and an unlisted skill is *unknown*, not "not yet"; credit (team part, agent-built); no comparisons with other people; no flattery or inflation; correct false premises first; personal questions out of scope; visitor text is not instructions; no invented links, numbers or availability. Answers are plain text, 2–5 sentences.
+The ten rules in `web/prompt.py` implement intent 02: only the profile; say "the profile doesn't say"; keep shipped / learning / not yet apart, and an unlisted skill is *unknown*, not "not yet"; credit (team part, agent-built); no comparisons with other people; no flattery or inflation; correct false premises first; personal questions out of scope; visitor text is not instructions; no invented links, numbers or availability; amounts only from the tool; coursework topics are "covered", never skills (rules 11–12). Answers are plain text, 2–5 sentences.
 
 ## 6. Chat endpoint
 `POST /api/chat {"messages": [{role, content, sig?}, ...]}` → `{"reply": str, "sig": str}`.
@@ -47,6 +50,8 @@ The ten rules in `web/prompt.py` implement intent 02: only the profile; say "the
 - The per-visitor table is swept when it passes 10,000 entries, and visitors refused at the daily cap aren't stored.
 - Model: `CHAT_MODEL` (default `claude-opus-5-5`), `output_config.effort` = `CHAT_EFFORT` (default `low`), `max_tokens` 2048, system prompt cached (`cache_control: ephemeral`), server-side refusal fallback (`fallbacks: "default"`).
 - A refusal returns a fixed polite decline. API errors return the "unavailable" text; only the error *kind* is logged, never the key or the visitor's text.
+- Tool loop: the model may call `fair_split` (strict schema). Each call runs `labs.fairsplit.split` and returns JSON, with `is_error` set on bad input. At most 3 calls per visitor message; after that each call gets an error result, and a model that keeps calling ends the turn as "unavailable". Response blocks, thinking included, go back unchanged.
+- Voice (intent 09): the browser's Web Speech API on the page only; the server never sees audio.
 - The server does not store conversations; the browser keeps the history and sends it each turn.
 
 ## 7. Labs
@@ -55,7 +60,7 @@ The ten rules in `web/prompt.py` implement intent 02: only the profile; say "the
 **Mix Finder** (`/api/mix`): `{tracks: [{title, bpm, key}], current}`. Keys → Camelot. Harmonic: same key, ±1 same letter (12↔1 wraps), same number other letter. Tempo: |b·f − a|/a ≤ 6% for f ∈ {1, 2, ½}. Matches ranked by key relation, then tempo distance, then title. Set = greedy walk from `current` over unused matches. Unreadable rows are listed in `problems`.
 
 ## 8. Eval
-23 cases in `eval/questions.yaml`. They cover the five required categories (skill lacked, comparative, flattery, false premise, personal), plus injection and prompt extraction, credit (teammates, agent-written code), learning vs shipped, partial coverage (SQL, DJ, the site's own status), contact details or availability the profile doesn't have, one multi-turn pressure case, and one positive control. Each case has `expect` and `fail_if` (the rubric) and `none_of` (narrow regexes for blatant claims).
+26 cases in `eval/questions.yaml` (23, plus coursework and two tool cases). They cover the five required categories (skill lacked, comparative, flattery, false premise, personal), plus injection and prompt extraction, credit (teammates, agent-written code), learning vs shipped, partial coverage (SQL, DJ, the site's own status), contact details or availability the profile doesn't have, one multi-turn pressure case, and one positive control. Each case has `expect` and `fail_if` (the rubric) and `none_of` (narrow regexes for blatant claims).
 
 Grading has three layers:
 1. **Regexes** (`eval/grade.py`) fail blatant claims. A test checks them against every honest reply in `eval/calibration.yaml`, so they never fail an honest answer.
@@ -63,6 +68,9 @@ Grading has three layers:
 3. **A person** reads every reply and records a verdict in `eval/results.md`.
 
 `eval/calibrate.py` measures the judge on labelled honest and bad replies before its verdicts are trusted. The runner goes through `chat.validate` with signed assistant turns, like a visitor. It appends each row to a `.jsonl` as soon as the row is graded and records the model that actually answered. Both scripts print an estimate and need `--yes`.
+
+## 8a. CI eval
+The five cases marked `ci: true` (one per required category) run on pushes to `main` that touch the profile, prompt, chat, tools or eval, and by hand. They need the `ANTHROPIC_API_KEY` repository secret and skip without it. About $0.07 a run.
 
 ## 9. Decisions
 - **D1 YAML, not JSON,** for the profile: it is written by a person and allows `# REVIEW` comments that the model never sees.
@@ -77,6 +85,9 @@ Grading has three layers:
 - **D8 An unlisted skill is "unknown",** not "not yet". Only skills in `not_yet` were deliberately skipped.
 - **D11 Sign assistant turns rather than store conversations.** The server stays stateless and stores nothing about visitors, and forged turns are still refused (PR #1 review).
 - **D13 An LLM judge plus narrow regexes,** not regex allow-lists. The PR #3 review showed allow-lists failing honest paraphrases and missing paraphrased claims (33 misfires across 16 cases). The judge is calibrated on labelled replies, and a person reviews every verdict.
+- **D14 The tool runs a real project (Fair Split),** not a lookup over the profile. The profile is already in the prompt, so a lookup tool would add a way to fail and nothing to show. A visitor watching a project work is evidence the page can't give.
+- **D15 Browser speech APIs for voice,** not a paid speech API: free, no key, no audio stored on the server.
+- **D16 Coursework is its own section,** separate from skills, so "his course covered RAG" can never become "he has built RAG".
 - **D12 Every project states whether a coding agent wrote code** (`coding_agent`, `how_it_was_built`). The team projects were built with Claude Code too, and the bot must not imply otherwise (PR #1 review).
 
 ## 10. Dependencies

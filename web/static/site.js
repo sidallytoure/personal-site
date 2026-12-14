@@ -39,6 +39,14 @@ async function renderProfile() {
     const detail = s.status === "shipped" ? " (" + s.evidence.join(", ") + ")" : s.note ? " — " + s.note : "";
     target.append(el("li", {}, el("span", { textContent: s.name }), el("span", { className: "small", textContent: detail })));
   }
+  for (const c of p.coursework || []) {
+    const ul = el("ul", { className: "plain" });
+    for (const t of c.covered) ul.append(el("li", { textContent: t }));
+    const names = (c.projects_from_this_course || []).map((id) => (p.projects.find((x) => x.id === id) || {}).name || id);
+    document.getElementById("coursework-list").append(el("div", { className: "card" }, el("h3", { textContent: c.course }),
+      el("p", { className: "small", textContent: c.method }), el("p", { className: "small", textContent: "Covered:" }), ul,
+      el("p", { className: "small", textContent: "Projects from this course: " + names.join(", ") })));
+  }
   for (const g of p.learning_goals) document.getElementById("goals").append(el("li", { textContent: g }));
   for (const n of p.not_yet) {
     document.getElementById("not-yet-list").append(el("tr", {}, el("th", { textContent: n.skill }), el("td", { textContent: n.why })));
@@ -72,6 +80,7 @@ async function ask(question) {
     pending.remove();
     if (data.reply) {
       bubble(data.reply, "bot");
+      speak(data.reply);
       if (data.sig) history.push({ role: "user", content: question }, { role: "assistant", content: data.reply, sig: data.sig });
     } else {
       bubble(data.error || "Something went wrong.", "error");
@@ -87,4 +96,29 @@ async function ask(question) {
 
 document.getElementById("ask").addEventListener("submit", (e) => { e.preventDefault(); ask(input.value); });
 for (const chip of document.querySelectorAll("#chips button")) chip.addEventListener("click", () => ask(chip.textContent));
+// Voice (intent 09): the browser's own speech APIs. Hidden where the browser has no speech recognition.
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const mic = document.getElementById("mic");
+function speak(text) {
+  if (!document.getElementById("speak").checked || !window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+}
+if (Recognition) {
+  mic.hidden = false;
+  document.getElementById("voice-row").hidden = false;
+  const rec = new Recognition();
+  rec.lang = "en-US";
+  rec.interimResults = false;
+  rec.onresult = (e) => { const said = e.results[0][0].transcript; input.value = said; ask(said); };
+  rec.onend = () => mic.classList.remove("listening");
+  rec.onerror = () => { mic.classList.remove("listening"); bubble("Couldn't hear that. Try again or type your question.", "error"); };
+  mic.addEventListener("click", () => {
+    if (mic.classList.contains("listening")) { rec.stop(); return; }
+    window.speechSynthesis && window.speechSynthesis.cancel();
+    mic.classList.add("listening");
+    rec.start();
+  });
+}
+
 renderProfile();
