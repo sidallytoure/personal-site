@@ -44,10 +44,22 @@ def test_team_projects_say_what_my_part_was():
             assert project["my_part"].strip()
 
 
-def test_agent_built_projects_say_so():
+def test_every_project_says_whether_a_coding_agent_was_used():
     for project in real()["projects"]:
-        if project["id"] in ("fair-split", "mix-finder", "this-site"):
-            assert "coding agent" in project["my_part"]
+        assert isinstance(project["coding_agent"], bool), project["id"]
+        if project["coding_agent"]:
+            assert "coding agent" in project["how_it_was_built"], project["id"]
+    p = real()
+    del p["projects"][0]["how_it_was_built"]
+    assert any("coding agent" in e for e in profile_mod.problems(p))
+
+
+def test_shipped_skills_cite_only_shipped_projects():
+    p = real()
+    status = {pr["id"]: pr["status"] for pr in p["projects"]}
+    for skill in p["skills"]:
+        for pid in skill.get("evidence") or []:
+            assert status[pid] == "shipped", (skill["name"], pid)
 
 
 def test_no_private_contact_details_or_review_notes_reach_the_model():

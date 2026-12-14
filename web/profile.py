@@ -28,6 +28,8 @@ def problems(profile: dict) -> list[str]:
             found.append(f"project {pid}: status must be one of {sorted(PROJECT_STATUSES)}")
         if not str(project.get("my_part") or "").strip():
             found.append(f"project {pid}: missing my_part")
+        if not isinstance(project.get("coding_agent"), bool) or not str(project.get("how_it_was_built") or "").strip():
+            found.append(f"project {pid}: must say whether a coding agent was used (coding_agent, how_it_was_built)")
     for skill in profile.get("skills") or []:
         name = skill.get("name", "?")
         if skill.get("status") not in SKILL_STATUSES:
