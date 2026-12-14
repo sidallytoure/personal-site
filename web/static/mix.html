@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mix Finder</title><link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <nav class="top"><a href="/">← Portfolio</a></nav>
+  <h1>Mix Finder</h1>
+  <p class="lede">Paste tracks with BPM and key. Pick the one that's playing and see what mixes next, and why.</p>
+  <div class="card">
+    <div class="field">
+      <label for="tracks">Tracks, one per line: <code>title, BPM, key</code> (keys like <code>8A</code>, <code>Am</code>, <code>F# major</code>)</label>
+      <textarea id="tracks" rows="8">Night Drive, 124, Am
+Glass Hours, 126, 9A
+Low Tide, 62, C major
+Coastline, 123, Em
+Afterglow, 128, D minor
+Static Bloom, 124, F# major</textarea>
+    </div>
+    <div class="row"><label for="current"><strong>Now playing</strong></label><select id="current"></select><button class="primary" id="go">Find matches</button></div>
+  </div>
+  <div id="out"></div>
+  <p class="small">Harmonic: same key, one step on the Camelot wheel, or relative major/minor. Tempo: within 6%, or at half or double time. The set order is greedy, so it's a good order, not always the best one.</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const parse = () => $("tracks").value.split("\n").map(l => l.trim()).filter(Boolean).map(l => {
+  const [title, bpm, ...key] = l.split(",").map(s => s.trim());
+  return { title, bpm, key: key.join(",") };
+});
+function refreshSelect() {
+  const keep = $("current").value;
+  $("current").replaceChildren(...parse().map(t => { const o = document.createElement("option"); o.textContent = t.title; return o; }));
+  if (keep) $("current").value = keep;
+}
+$("tracks").addEventListener("input", refreshSelect);
+refreshSelect();
+const p = (text, cls) => { const e = document.createElement("p"); e.textContent = text; if (cls) e.className = cls; return e; };
+$("go").addEventListener("click", async () => {
+  const r = await (await fetch("/api/mix", { method: "POST", headers: { "Content-Type": "application/json" },
+                                          body: JSON.stringify({ tracks: parse(), current: $("current").value }) })).json();
+  const out = $("out"); out.replaceChildren();
+  for (const prob of r.problems || []) out.append(p("Skipped: " + prob, "err"));
+  if (!r.ok) { out.append(p(r.error, "err")); return; }
+  const card = document.createElement("div"); card.className = "card";
+  const h = document.createElement("h3"); h.textContent = `Next after ${r.current.title} (${r.current.key}, ${r.current.bpm} BPM)`; card.append(h);
+  if (!r.matches.length) card.append(p("Nothing in the list mixes cleanly with this track."));
+  const ul = document.createElement("ul"); ul.className = "plain";
+  for (const m of r.matches) { const li = document.createElement("li"); li.textContent = `${m.title} (${m.key}, ${m.bpm} BPM): ${m.reasons.join("; ")}`; ul.append(li); }
+  card.append(ul);
+  const h2 = document.createElement("h3"); h2.textContent = "A set from here"; card.append(h2);
+  card.append(p(r.set.order.map(t => t.title).join(" → ")));
+  if (r.set.unplaced.length) card.append(p("Didn't fit: " + r.set.unplaced.join(", "), "small"));
+  out.append(card);
+});
+</script>
+</body>
+</html>

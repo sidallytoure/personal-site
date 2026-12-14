@@ -1,4 +1,4 @@
-"""The portfolio site: page, profile and chat."""
+"""The portfolio site: page, profile, chat, and the two labs."""
 
 import logging
 import os
@@ -9,6 +9,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from labs import fairsplit, mixfinder
 from web import chat
 from web import profile as profile_mod
 
@@ -30,6 +31,16 @@ def visitor_id(request: Request) -> str:
 @app.get("/")
 def index():
     return FileResponse(STATIC / "index.html")
+
+
+@app.get("/lab/split")
+def split_page():
+    return FileResponse(STATIC / "split.html")
+
+
+@app.get("/lab/mix")
+def mix_page():
+    return FileResponse(STATIC / "mix.html")
 
 
 @app.get("/health")
@@ -62,6 +73,33 @@ async def post_chat(request: Request):
         log.warning("chat error: %s", result["error"])  # the kind only; never the key or the visitor's text
         return {"reply": result["reply"]}  # no signature: a failed turn can't become part of the conversation
     return {"reply": result["reply"], "sig": chat.sign(messages + [{"role": "assistant", "content": result["reply"]}])}
+
+
+@app.post("/api/split")
+async def post_split(request: Request):
+    body = await _json(request)
+    if body is None:
+        return {"ok": False, "error": "Send JSON."}
+    return fairsplit.split(body.get("people"), body.get("items"), body.get("tax", "0"), body.get("tip_percent", "0"))
+
+
+@app.post("/api/mix")
+async def post_mix(request: Request):
+    body = await _json(request)
+    if body is None:
+        return {"ok": False, "error": "Send JSON."}
+    tracks = body.get("tracks")
+    if not isinstance(tracks, list) or len(tracks) > 200:
+        return {"ok": False, "error": "Send a list of up to 200 tracks."}
+    return mixfinder.run(tracks, str(body.get("current", "")))
+
+
+async def _json(request: Request) -> dict | None:
+    try:
+        body = await request.json()
+    except ValueError:
+        return None
+    return body if isinstance(body, dict) else None
 
 
 if __name__ == "__main__":

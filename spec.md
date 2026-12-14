@@ -63,6 +63,8 @@ The ten rules in `web/prompt.py` implement intent 02: only the profile; say "the
 - **D4 In-memory limits.** They reset on restart; the daily total cap bounds the worst case at about 300 calls a day.
 - **D5 One Railway service** serves the page, the chat and the labs.
 - **D6 Labs live in this repo** so they deploy with the site and share its tests and CI.
+- **D9 Mix Finder ranks tempo by absolute BPM difference** (after half/double time), because DJs nudge the pitch fader in BPM, not percent. Track titles must be unique; duplicates are reported in `problems`.
+- **D10 Fair Split caps amounts at 1,000,000 and accepts only plain decimals** (`12`, `12.5`, `12.50`), so no input can reach Decimal's precision limit or be read as scientific notation.
 - **D7 Answers are in the third person** ("he"), because the bot speaks about Abdel-Rhamane, not as him.
 - **D8 An unlisted skill is "unknown",** not "not yet". Only skills in `not_yet` were deliberately skipped.
 - **D11 Sign assistant turns rather than store conversations.** The server stays stateless and stores nothing about visitors, and forged turns are still refused (PR #1 review).

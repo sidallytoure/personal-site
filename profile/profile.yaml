@@ -112,6 +112,55 @@ projects:
     what_i_learned: >-
       Grounding is mostly about the source, not the prompt. When the profile said less, the bot guessed more.
 
+  - id: fair-split
+    name: Fair Split
+    status: shipped
+    when: 2026-12
+    team: []
+    # REVIEW: confirm
+    my_part: I specified it (intent 05) and reviewed it; the coding agent (Claude Code) wrote the code and tests.
+    coding_agent: true
+    how_it_was_built: Written by a coding agent (Claude Code) from my intent; a second agent reviewed it and the fixes are in PR #2.
+    built_with: Python (fractions, Decimal), FastAPI, plain JavaScript.
+    links: [/lab/split]
+    what_is_this: >-
+      A bill splitter for shared items, tax and tip whose shares add up to the bill exactly, to the cent.
+    why_this_choice: >-
+      Exact fractions until the last step, then the largest-remainder method: everyone is rounded down to the cent and the
+      leftover cents go to the largest remainders, ties broken by name, so the same bill always splits the same way.
+    what_breaks: >-
+      It splits a shared item evenly; it can't do "I had two of the three slices". Tip is a percentage of the pre-tax subtotal
+      only. One currency, two decimal places.
+    # REVIEW: draft, rewrite in your words
+    what_i_learned: >-
+      Rounding each share on its own is where a cent disappears; you round once, and decide on purpose who gets
+      the leftover.
+
+  - id: mix-finder
+    name: Mix Finder
+    status: shipped
+    when: 2026-12
+    team: []
+    # REVIEW: confirm
+    my_part: I specified it (intent 06) and reviewed it; the coding agent (Claude Code) wrote the code and tests.
+    coding_agent: true
+    how_it_was_built: Written by a coding agent (Claude Code) from my intent; a second agent reviewed it and the fixes are in PR #2.
+    built_with: Python, FastAPI, plain JavaScript.
+    links: [/lab/mix]
+    what_is_this: >-
+      Paste tracks with BPM and key, pick one, and see which tracks mix well next and why; it can also order the whole list
+      into a set. It is a tool for DJs; the profile doesn't say whether Abdel-Rhamane DJs.
+    why_this_choice: >-
+      Keys are converted to the Camelot wheel, where harmonic matches are simple arithmetic (same key, one step, or relative
+      major/minor). Tempo matches allow 6% or half/double time. Every suggestion shows its reason, computed in code.
+    what_breaks: >-
+      It trusts the key and BPM you give it; it doesn't analyze audio. The set order is greedy, so it isn't always the best
+      possible order. Energy and genre are ignored.
+    # REVIEW: draft, rewrite in your words
+    what_i_learned: >-
+      Once the wheel is numbers, "does this mix?" is arithmetic with a wrap-around, and the wrap from 12 to 1
+      is exactly where the first bug was.
+
 skills:
   # A skill is "shipped" only if the evidence project is one where my own part used it.
   - name: Python
