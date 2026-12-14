@@ -4,21 +4,27 @@ Exact fractions until the end, then the largest-remainder method: everyone is ro
 leftover cents go to the largest remainders, ties broken by name.
 """
 
-from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+import re
+from decimal import ROUND_HALF_UP, Decimal
 from fractions import Fraction
 
 CENT = Decimal("0.01")
+MAX_AMOUNT = Decimal("1000000")  # one million: keeps every value far inside Decimal's 28-digit precision
+_MONEY = re.compile(r"\d+(\.\d{1,2})?")
+_PERCENT = re.compile(r"\d+(\.\d+)?")
 
 
 def _money(value, what: str) -> Decimal:
-    try:
-        d = Decimal(str(value).strip())
-    except (InvalidOperation, ValueError):
-        raise ValueError(f"{what} is not a number: {value!r}") from None
-    if not d.is_finite() or d < 0:
+    text = str(value).strip() if isinstance(value, str | int) and not isinstance(value, bool) else None
+    if text is None or not re.fullmatch(r"-?[\d.]+", text or "x"):
+        raise ValueError(f"{what} is not a number: {value!r}")
+    if text.startswith("-"):
         raise ValueError(f"{what} must be zero or more")
-    if d != d.quantize(CENT):
-        raise ValueError(f"{what} has more than two decimal places")
+    if not _MONEY.fullmatch(text):
+        raise ValueError(f"{what} has more than two decimal places" if re.fullmatch(r"\d+\.\d+", text) else f"{what} is not a number: {value!r}")
+    d = Decimal(text)
+    if d > MAX_AMOUNT:
+        raise ValueError(f"{what} is over {MAX_AMOUNT:,}")
     return d
 
 
@@ -28,29 +34,36 @@ def split(people: list[str], items: list[dict], tax: str = "0", tip_percent: str
         return {"ok": True, **_split(people, items, tax, tip_percent)}
     except ValueError as e:
         return {"ok": False, "error": str(e)}
+    except ArithmeticError:  # should be unreachable with the caps above; never a 500
+        return {"ok": False, "error": "those amounts are too large to split"}
 
 
 def _split(people, items, tax, tip_percent):
-    names = [str(p).strip() for p in people or []]
+    if not isinstance(people, list) or not all(isinstance(p, str) for p in people):
+        raise ValueError("people must be a list of names")
+    names = [p.strip() for p in people]
     if not names or any(not n for n in names):
         raise ValueError("add at least one person, and give everyone a name")
     if len(set(names)) != len(names):
         raise ValueError("two people have the same name")
-    if not items:
+    if not isinstance(items, list) or not items:
         raise ValueError("add at least one item")
+    if not all(isinstance(i, dict) for i in items):
+        raise ValueError("each item needs a name, a price and who shared it")
     tax_d = _money(tax, "tax")
-    try:
-        tip_pct = Decimal(str(tip_percent).strip())
-    except (InvalidOperation, ValueError):
-        raise ValueError(f"tip is not a number: {tip_percent!r}") from None
-    if not tip_pct.is_finite() or tip_pct < 0 or tip_pct > 100:
-        raise ValueError("tip must be between 0 and 100 percent")
+    tip_text = str(tip_percent).strip() if isinstance(tip_percent, str | int) and not isinstance(tip_percent, bool) else ""
+    if not _PERCENT.fullmatch(tip_text) or Decimal(tip_text) > 100:
+        raise ValueError("tip must be a number between 0 and 100 percent")
+    tip_pct = Decimal(tip_text)
 
     owed = {n: Fraction(0) for n in names}
     for i, item in enumerate(items, 1):
         label = str(item.get("name") or f"item {i}").strip()
         price = _money(item.get("price", ""), f"price of {label}")
-        sharers = [str(s).strip() for s in item.get("shared_by") or []]
+        shared_by = item.get("shared_by") or []
+        if not isinstance(shared_by, list) or not all(isinstance(x, str) for x in shared_by):
+            raise ValueError(f"{label}: who shared it must be a list of names")
+        sharers = [x.strip() for x in shared_by]
         if not sharers:
             raise ValueError(f"{label} isn't shared by anyone")
         unknown = [s for s in sharers if s not in owed]
@@ -82,10 +95,11 @@ def _split(people, items, tax, tip_percent):
         cents[n] += 1
 
     shares = [{"person": n, "amount": str((Decimal(cents[n]) / 100).quantize(CENT)), "subtotal": _fmt(owed[n])} for n in names]
-    assert sum(cents.values()) == total_cents
+    if sum(cents.values()) != total_cents:  # the invariant this module exists for; fail loudly, never silently
+        raise ArithmeticError("shares do not add up to the total")
     return {
         "subtotal": _fmt(subtotal),
-        "tax": str(tax_d),
+        "tax": str(tax_d.quantize(CENT)),
         "tip": str(tip),
         "total": str(total),
         "shares": shares,

@@ -1,13 +1,14 @@
 """Mix Finder (intent 06): harmonic and tempo matches on the Camelot wheel."""
 
 import re
+from fractions import Fraction
 
 # Camelot numbers: minor keys are "A", major keys are "B".
 _MAJOR = {"B": 1, "F#": 2, "Gb": 2, "Db": 3, "C#": 3, "Ab": 4, "G#": 4, "Eb": 5, "D#": 5, "Bb": 6, "A#": 6,
           "F": 7, "C": 8, "G": 9, "D": 10, "A": 11, "E": 12}
 _MINOR = {"G#": 1, "Ab": 1, "D#": 2, "Eb": 2, "A#": 3, "Bb": 3, "F": 4, "C": 5, "G": 6, "D": 7, "A": 8, "E": 9,
           "B": 10, "F#": 11, "Gb": 11, "C#": 12, "Db": 12}
-BPM_TOLERANCE = 0.06
+BPM_TOLERANCE = Fraction(6, 100)  # exact, so 6.000% is inside and float noise can't move the boundary
 
 
 def to_camelot(key: str) -> str:
@@ -16,13 +17,13 @@ def to_camelot(key: str) -> str:
     m = re.fullmatch(r"(1[0-2]|[1-9])\s*([ABab])", k)
     if m:
         return f"{int(m.group(1))}{m.group(2).upper()}"
-    m = re.fullmatch(r"([A-Ga-g])\s*([#♯b♭]?)\s*(m|min|minor|maj|major)?", k, re.IGNORECASE)
+    # Case matters only for a one-letter mode: "m" is minor and "M" is major (some tools write C major as "CM").
+    m = re.fullmatch(r"([A-Ga-g])\s*([#♯b♭]?)\s*(m|M|[Mm][Ii][Nn](?:[Oo][Rr])?|[Mm][Aa][Jj](?:[Oo][Rr])?)?", k)
     if not m:
         raise ValueError(f"can't read key {key!r}")
     note = m.group(1).upper() + m.group(2).replace("♯", "#").replace("♭", "b")
-    mode = (m.group(3) or "major").lower()
-    # "m" alone means minor; "maj"/"major" mean major. Case matters only for a bare "M", which we don't accept as major.
-    minor = mode in ("m", "min", "minor")
+    mode = m.group(3) or "major"
+    minor = mode == "m" or mode.lower().startswith("min")
     table = _MINOR if minor else _MAJOR
     if note not in table:
         raise ValueError(f"can't read key {key!r}")
@@ -44,16 +45,23 @@ def key_relation(a: str, b: str) -> str | None:
 
 def tempo_relation(a: float, b: float) -> str | None:
     """`b` is the next track. A half-speed track mixes by playing it at double time, and the reverse."""
-    for factor, label in ((1, "tempo within 6%"), (2, "half tempo: mix at double time"), (0.5, "double tempo: mix at half time")):
-        if abs(b * factor - a) / a <= BPM_TOLERANCE:
+    fa, fb = Fraction(str(a)), Fraction(str(b))
+    for factor, label in ((1, "tempo within 6%"), (2, "half tempo: mix at double time"), (Fraction(1, 2), "double tempo: mix at half time")):
+        if abs(fb * factor - fa) <= fa * BPM_TOLERANCE:
             return label
     return None
 
 
 def parse_tracks(rows: list[dict]) -> tuple[list[dict], list[str]]:
-    tracks, problems = [], []
+    tracks, problems, seen = [], [], set()
     for i, row in enumerate(rows or [], 1):
+        if not isinstance(row, dict):
+            problems.append(f"row {i}: needs a title, a BPM and a key")
+            continue
         title = str(row.get("title") or "").strip() or f"track {i}"
+        if title in seen:
+            problems.append(f"{title}: a track with this title is already in the list (row {i} skipped)")
+            continue
         try:
             bpm = float(str(row.get("bpm", "")).strip())
             if not 20 <= bpm <= 400:
@@ -66,6 +74,7 @@ def parse_tracks(rows: list[dict]) -> tuple[list[dict], list[str]]:
         except ValueError as e:
             problems.append(f"{title}: {e}")
             continue
+        seen.add(title)
         tracks.append({"title": title, "bpm": bpm, "key": camelot})
     return tracks, problems
 
