@@ -1,0 +1,7 @@
+anthropic>=2.20,<3   # the chatbot's model calls (Claude)
+fastapi>=0.168       # the site and its JSON endpoints
+uvicorn>=0.57        # serves the app on Railway
+pyyaml>=6            # reads profile/profile.yaml
+httpx>=0.29          # FastAPI's TestClient (tests only)
+pytest               # no-key tests
+ruff                 # lint
