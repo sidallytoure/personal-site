@@ -36,7 +36,11 @@ projects:
     my_part: >-
       I checked intents 01-03 (three-way match, payment gate, holds and vendor queries) against the code before approving
       them, and in the review of PR #4 I moved the rule about who a vendor query may be addressed to out of the prompt and into code.
-    built_with: Python, the MCP Python SDK, OpenRouter, pytest, Railway; built with a coding agent (Claude Code) under a spec.
+    coding_agent: true
+    how_it_was_built: >-
+      A team of three working with a coding agent (Claude Code) under a spec; much of the code was written by the agent and
+      reviewed by the team.
+    built_with: Python, the MCP Python SDK, OpenRouter, pytest, Railway.
     links: [https://github.com/Kuany4953/ap-agent]
     what_is_this: >-
       An accounts-payable agent. An MCP server compares each of 12 invoices with its purchase order and goods receipt
@@ -52,16 +56,21 @@ projects:
       dataset needs the cap revisited. The skill's wording changed the order of tool calls.
     # REVIEW: draft, rewrite in your words
     what_i_learned: >-
-      A rule written in a prompt is a suggestion; a rule written in code is a rule. The
-      vendor-query recipient check only became reliable once the server enforced it.
+      A rule in the spec that the code doesn't enforce isn't a rule yet. In the review of PR #4 I found the vendor-query
+      recipient rule written down but not checked in code, and we moved it into the server.
 
   - id: product-listing-generator
     name: Product Listing Image Generator
     status: shipped
     when: 2026-10 to 2026-11
     team: [Kuany Kuany, Jeevan Gowda Kumaraswamy, Abdel-Rhamane Sidally Toure]
+    # REVIEW: git shows critic.py and critique_parser.py committed by Kuany; this ownership comes from plan.md and ANNOTATION.md. Confirm.
     my_part: >-
       The vision critique (app/critic.py) and the code that checks the critique and computes the score (app/critique_parser.py).
+    coding_agent: true
+    how_it_was_built: >-
+      A team of three working with a coding agent (Claude Code) under a spec; each of us owned components and reviewed the
+      agent's code for them.
     built_with: Python, FastAPI, OpenRouter (FLUX.2 klein for images, minimax-m3 and mimo-v2.6-flash as critics), pytest.
     links: [https://github.com/Kuany4953/Product-listing-generator]
     what_is_this: >-
@@ -81,10 +90,13 @@ projects:
 
   - id: this-site
     name: This portfolio and its chatbot
-    status: shipped  # REVIEW: true once deployed
+    status: in_progress  # becomes shipped in the deploy pull request
     when: 2026-12
     team: []
-    my_part: I wrote the intents and the profile and reviewed the pull requests; the coding agent (Claude Code) wrote the code.  # REVIEW
+    # REVIEW: confirm
+    my_part: I wrote the profile, approved the intents and reviewed the pull requests; the coding agent (Claude Code) wrote the code.
+    coding_agent: true
+    how_it_was_built: Written by a coding agent (Claude Code) from my intents, spec and review.
     built_with: Python, FastAPI, the Anthropic API (Claude), plain HTML and JavaScript, pytest, Railway.
     links: []
     what_is_this: >-
@@ -105,7 +117,10 @@ projects:
     status: shipped
     when: 2026-12
     team: []
-    my_part: I specified it (intent 05) and reviewed it; the coding agent (Claude Code) wrote the code and tests.  # REVIEW
+    # REVIEW: confirm
+    my_part: I specified it (intent 05) and reviewed it; the coding agent (Claude Code) wrote the code and tests.
+    coding_agent: true
+    how_it_was_built: Written by a coding agent (Claude Code) from my intent; a second agent reviewed it and the fixes are in PR #2.
     built_with: Python (fractions, Decimal), FastAPI, plain JavaScript.
     links: [/lab/split]
     what_is_this: >-
@@ -126,12 +141,15 @@ projects:
     status: shipped
     when: 2026-12
     team: []
-    my_part: I specified it (intent 06) and reviewed it; the coding agent (Claude Code) wrote the code and tests.  # REVIEW
+    # REVIEW: confirm
+    my_part: I specified it (intent 06) and reviewed it; the coding agent (Claude Code) wrote the code and tests.
+    coding_agent: true
+    how_it_was_built: Written by a coding agent (Claude Code) from my intent; a second agent reviewed it and the fixes are in PR #2.
     built_with: Python, FastAPI, plain JavaScript.
     links: [/lab/mix]
     what_is_this: >-
       Paste tracks with BPM and key, pick one, and see which tracks mix well next and why; it can also order the whole list
-      into a set.
+      into a set. It is a tool for DJs; the profile doesn't say whether Abdel-Rhamane DJs.
     why_this_choice: >-
       Keys are converted to the Camelot wheel, where harmonic matches are simple arithmetic (same key, one step, or relative
       major/minor). Tempo matches allow 6% or half/double time. Every suggestion shows its reason, computed in code.
@@ -144,36 +162,37 @@ projects:
       is exactly where the first bug was.
 
 skills:
+  # A skill is "shipped" only if the evidence project is one where my own part used it.
   - name: Python
     status: shipped
-    evidence: [ap-agent, product-listing-generator, fair-split, mix-finder, this-site]
-  - name: FastAPI back ends
+    evidence: [product-listing-generator]
+  - name: Calling LLM APIs (OpenRouter) and checking their output in code (parsing, validating, scoring)
     status: shipped
-    evidence: [product-listing-generator, this-site]
-  - name: Calling LLM APIs (OpenRouter, Anthropic) and checking their output in code
-    status: shipped
-    evidence: [product-listing-generator, ap-agent, this-site]
+    evidence: [product-listing-generator]
   - name: Testing with pytest, including fakes so tests never call a paid API
+    status: shipped  # REVIEW: confirm you wrote tests for the critic and the parser
+    evidence: [product-listing-generator]
+  - name: Spec-first work with a coding agent (intents, specs, reviewing its pull requests)
     status: shipped
-    evidence: [product-listing-generator, ap-agent, this-site]
+    evidence: [ap-agent, product-listing-generator]
+  - name: FastAPI back ends
+    status: learning
+    note: Used in team projects and in this site, which a coding agent wrote; my own part wasn't the web layer.
   - name: Exact money arithmetic (Decimal, rounding once)
-    status: shipped
-    evidence: [ap-agent, fair-split]
-  - name: Spec-first work with a coding agent (intent, spec, plan, reviewed pull requests)
-    status: shipped
-    evidence: [ap-agent, product-listing-generator, this-site]
+    status: learning
+    note: Reviewed it in ap-agent; my own part there wasn't the arithmetic code.
   - name: Grounded chatbots and adversarial evals
-    status: shipped
-    evidence: [this-site]
+    status: learning
+    note: This site is the first one; see its project entry.
   - name: MCP servers
     status: learning
-    note: Built as a team in ap-agent; my own part was review and intents, not the server code.  # REVIEW
+    note: Built as a team in ap-agent; my own part was review and intents, not the server code.
   - name: Front-end JavaScript
     status: learning
     note: Plain JavaScript for small pages; no framework.
   - name: Deploying to Railway
     status: learning
-    note: Used on ap-agent (team) and this site.  # REVIEW
+    note: Used on ap-agent (team) and this site.
 
 learning_goals:  # REVIEW: all three are drafts
   - Design evals that measure whether an LLM feature got better, not just whether it runs.

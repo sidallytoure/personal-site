@@ -46,7 +46,7 @@ def test_the_same_bill_always_splits_the_same_way():
     (["A"], [{"name": "x", "price": "1", "shared_by": ["Z"]}], "0", "not on the bill"),
     (["A", "A"], [{"name": "x", "price": "1", "shared_by": ["A"]}], "0", "same name"),
     ([], [{"name": "x", "price": "1", "shared_by": ["A"]}], "0", "at least one person"),
-    (["A"], [{"name": "x", "price": "1", "shared_by": ["A"]}], "NaN", "zero or more"),
+    (["A"], [{"name": "x", "price": "1", "shared_by": ["A"]}], "NaN", "not a number"),
 ])
 def test_bad_bills_return_an_error_not_a_crash(people, items, tax, error):
     r = fairsplit.split(people, items, tax=tax)
@@ -97,3 +97,53 @@ def test_lab_endpoints_and_pages_work():
     assert c.post("/api/split", json={"people": ["A"], "items": [{"name": "x", "price": "2", "shared_by": ["A"]}]}).json()["total"] == "2.00"
     assert c.post("/api/mix", json={"tracks": "nope"}).json()["ok"] is False
     assert c.post("/api/split", content=b"not json").json()["ok"] is False
+
+
+# Regression tests for the PR #2 review findings.
+@pytest.mark.parametrize("people, items, tax, tip", [
+    (["A"], [{"name": "x", "price": "1e30", "shared_by": ["A"]}], "0", "0"),
+    (["A"], [{"name": "x", "price": 10**30, "shared_by": ["A"]}], "0", "0"),
+    (["A"], [{"name": "x", "price": "9" * 26, "shared_by": ["A"]}], "0", "18"),
+    (["A"], ["pizza"], "0", "0"),
+    (["A"], {"a": 1}, "0", "0"),
+    (5, [{"name": "x", "price": "1", "shared_by": ["A"]}], "0", "0"),
+    ("Ana", [{"name": "x", "price": "1", "shared_by": ["A"]}], "0", "0"),
+    (["A"], [{"name": "x", "price": "1", "shared_by": 3}], "0", "0"),
+    (["A"], [{"name": "x", "price": "1", "shared_by": ["A"]}], "1e3", "0"),
+    (["A"], [{"name": "x", "price": "1", "shared_by": ["A"]}], "0", "Infinity"),
+    (["A"], [{"name": "x", "price": True, "shared_by": ["A"]}], "0", "0"),
+])
+def test_review_inputs_return_an_error_not_a_crash(people, items, tax, tip):
+    r = fairsplit.split(people, items, tax=tax, tip_percent=tip)
+    assert r["ok"] is False and r["error"]
+
+
+def test_tax_is_echoed_to_the_cent():
+    r = fairsplit.split(["A"], [{"name": "x", "price": "5", "shared_by": ["A"]}], tax="5")
+    assert r["tax"] == "5.00" and r["total"] == "10.00"
+
+
+@pytest.mark.parametrize("body", [{"items": ["pizza"], "people": ["A"]}, {"people": 5, "items": []}, {"people": ["A"], "items": {"a": 1}}])
+def test_split_endpoint_never_500s(body):
+    r = TestClient(app).post("/api/split", json=body)
+    assert r.status_code == 200 and r.json()["ok"] is False
+
+
+def test_exactly_six_percent_is_inside_for_any_bpm():
+    assert mixfinder.tempo_relation(120, 127.2) == "tempo within 6%"
+    assert mixfinder.tempo_relation(120, 127.3) is None
+    assert mixfinder.tempo_relation(128, 120.32) == "tempo within 6%"
+
+
+def test_one_letter_mode_is_case_sensitive():
+    assert mixfinder.to_camelot("CM") == "8B" and mixfinder.to_camelot("Cm") == "5A" and mixfinder.to_camelot("C MINOR") == "5A"
+
+
+def test_rows_that_are_not_objects_and_duplicate_titles_go_to_problems():
+    rows = ["x", None, {"title": "A", "bpm": 120, "key": "8A"}, {"title": "B", "bpm": 121, "key": "8A"},
+            {"title": "A", "bpm": 90, "key": "3B"}, {"title": "", "bpm": 120, "key": "9A"}, {"title": "track 6", "bpm": 120, "key": "9A"}]
+    r = mixfinder.run(rows, "A")
+    assert len(r["problems"]) == 4
+    placed = [t["title"] for t in r["set"]["order"]] + r["set"]["unplaced"]
+    assert sorted(placed) == ["A", "B", "track 6"]  # every readable track is either placed or listed as unplaced
+    assert TestClient(app).post("/api/mix", json={"tracks": ["x", None], "current": "x"}).status_code == 200

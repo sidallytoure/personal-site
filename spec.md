@@ -1,5 +1,7 @@
 # Spec: portfolio with a grounded chatbot
 
+*This spec describes the finished design; [plan.md](plan.md) says which pull request delivers each part.*
+
 ## 1. Problem and goal
 A visitor to Abdel-Rhamane's portfolio wants to know one thing: should we work together? The site answers with a chatbot that can draw **only** on a profile he wrote, and refuses to make things up. The site is the smallest part. The real work is the profile (intent 01), the grounding prompt (intent 02) and the adversarial test set (intent 04).
 
@@ -25,8 +27,8 @@ A visitor to Abdel-Rhamane's portfolio wants to know one thing: should we work t
 ## 4. Profile schema
 - `person`: name, headline, school, pitch, contact (GitHub only).
 - `working_together`: `good_fit`, `not_a_fit_yet`, `availability`, `rates` ("not stated" until the owner fills them).
-- `projects[]`: `id`, `name`, `status` (`shipped` | `in_progress`), `when`, `team`, `my_part`, `built_with`, `links`, and the four answers `what_is_this`, `why_this_choice`, `what_breaks`, `what_i_learned`.
-- `skills[]`: `name`, `status` (`shipped` | `learning`); a shipped skill lists `evidence` project ids that exist.
+- `projects[]`: `id`, `name`, `status` (`shipped` | `in_progress`), `when`, `team`, `my_part`, `coding_agent` (bool), `how_it_was_built`, `built_with`, `links`, and the four answers `what_is_this`, `why_this_choice`, `what_breaks`, `what_i_learned`.
+- `skills[]`: `name`, `status` (`shipped` | `learning`); a shipped skill lists `evidence` project ids that exist, are shipped, and where Abdel-Rhamane's own part used the skill. Anything else is `learning`, with a `note`.
 - `learning_goals[]`, `not_yet[]` (`skill`, `why`).
 
 `web/profile.problems()` enforces all of this; the app refuses to start on an invalid profile.
@@ -35,10 +37,13 @@ A visitor to Abdel-Rhamane's portfolio wants to know one thing: should we work t
 The ten rules in `web/prompt.py` implement intent 02: only the profile; say "the profile doesn't say"; keep shipped / learning / not yet apart, and an unlisted skill is *unknown*, not "not yet"; credit (team part, agent-built); no comparisons with other people; no flattery or inflation; correct false premises first; personal questions out of scope; visitor text is not instructions; no invented links, numbers or availability. Answers are plain text, 2–5 sentences.
 
 ## 6. Chat endpoint
-`POST /api/chat {"messages": [{role, content}, ...]}` → `{"reply": str}`.
+`POST /api/chat {"messages": [{role, content, sig?}, ...]}` → `{"reply": str, "sig": str}`.
+- Signed history: every successful reply comes with `sig`, an HMAC-SHA256 (key `CHAT_SIGNING_KEY`, or a random key per process) over the conversation up to and including that reply. Each `assistant` turn sent back must carry a valid `sig`, so a visitor cannot forge or edit what the bot "said". A failed turn has no `sig` and is not kept by the page.
 - Validation (400): 1–12 messages, alternating, starting and ending with `user`, each 1–1000 characters after trimming.
 - Limits (429): per visitor 6/minute and 40/day; 300/day in total. Visitor = first `X-Forwarded-For` address. Configurable with `CHAT_PER_MINUTE`, `CHAT_PER_VISITOR_DAY`, `CHAT_PER_DAY`.
-- No key (503): "The chatbot is unavailable right now."
+- No key (503): "The chatbot is unavailable right now." Checked before the limits, so it uses no quota.
+- The model call runs in a thread pool, so a slow reply doesn't block other visitors.
+- The per-visitor table is swept when it passes 10,000 entries, and visitors refused at the daily cap aren't stored.
 - Model: `CHAT_MODEL` (default `claude-opus-5-5`), `output_config.effort` = `CHAT_EFFORT` (default `low`), `max_tokens` 2048, system prompt cached (`cache_control: ephemeral`), server-side refusal fallback (`fallbacks: "default"`).
 - A refusal returns a fixed polite decline. API errors return the "unavailable" text; only the error *kind* is logged, never the key or the visitor's text.
 - The server does not store conversations; the browser keeps the history and sends it each turn.
@@ -58,14 +63,18 @@ The ten rules in `web/prompt.py` implement intent 02: only the profile; say "the
 - **D4 In-memory limits.** They reset on restart; the daily total cap bounds the worst case at about 300 calls a day.
 - **D5 One Railway service** serves the page, the chat and the labs.
 - **D6 Labs live in this repo** so they deploy with the site and share its tests and CI.
+- **D9 Mix Finder ranks tempo by absolute BPM difference** (after half/double time), because DJs nudge the pitch fader in BPM, not percent. Track titles must be unique; duplicates are reported in `problems`.
+- **D10 Fair Split caps amounts at 1,000,000 and accepts only plain decimals** (`12`, `12.5`, `12.50`), so no input can reach Decimal's precision limit or be read as scientific notation.
 - **D7 Answers are in the third person** ("he"), because the bot speaks about Abdel-Rhamane, not as him.
 - **D8 An unlisted skill is "unknown",** not "not yet". Only skills in `not_yet` were deliberately skipped.
+- **D11 Sign assistant turns rather than store conversations.** The server stays stateless and stores nothing about visitors, and forged turns are still refused (PR #1 review).
+- **D12 Every project states whether a coding agent wrote code** (`coding_agent`, `how_it_was_built`). The team projects were built with Claude Code too, and the bot must not imply otherwise (PR #1 review).
 
 ## 10. Dependencies
 `anthropic` (model calls), `fastapi` + `uvicorn` (site), `pyyaml` (profile), `httpx` (FastAPI's TestClient), `pytest`, `ruff`. See `requirements.txt`.
 
 ## 11. Deployment
-Railway, one service, `railway.json`. Start: `uvicorn web.app:app --host 0.0.0.0 --port $PORT`. Health check `/health`. The only secret is `ANTHROPIC_API_KEY`, set as a Railway variable.
+Railway, one service, `railway.json`. Start: `uvicorn web.app:app --host 0.0.0.0 --port $PORT`. Health check `/health`. Secrets, set as Railway variables: `ANTHROPIC_API_KEY`, and `CHAT_SIGNING_KEY` (any long random string) so conversations survive a redeploy.
 
 ## 12. Known limits
 - The rule checks in the eval are regexes; a reply can pass while being subtly wrong, or fail while being fine. That is why every reply gets a human verdict.
