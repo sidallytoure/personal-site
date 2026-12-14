@@ -39,8 +39,9 @@ The ten rules in `web/prompt.py` implement intent 02: only the profile; say "the
 ## 6. Chat endpoint
 `POST /api/chat {"messages": [{role, content, sig?}, ...]}` → `{"reply": str, "sig": str}`.
 - Signed history: every successful reply comes with `sig`, an HMAC-SHA256 (key `CHAT_SIGNING_KEY`, or a random key per process) over the conversation up to and including that reply. Each `assistant` turn sent back must carry a valid `sig`, so a visitor cannot forge or edit what the bot "said". A failed turn has no `sig` and is not kept by the page.
+- Bodies over 64 KB, invalid JSON or JSON nested deep enough to raise `RecursionError` get 400 (chat) or `{"ok": false}` (labs), never 500.
 - Validation (400): 1–12 messages, alternating, starting and ending with `user`, each 1–1000 characters after trimming.
-- Limits (429): per visitor 6/minute and 40/day; 300/day in total. Visitor = first `X-Forwarded-For` address. Configurable with `CHAT_PER_MINUTE`, `CHAT_PER_VISITOR_DAY`, `CHAT_PER_DAY`.
+- Limits (429): per visitor 6/minute and 40/day; 300/day in total. Visitor = the rightmost `X-Forwarded-For` address, the one Railway's edge appends. Configurable with `CHAT_PER_MINUTE`, `CHAT_PER_VISITOR_DAY`, `CHAT_PER_DAY`.
 - No key (503): "The chatbot is unavailable right now." Checked before the limits, so it uses no quota.
 - The model call runs in a thread pool, so a slow reply doesn't block other visitors.
 - The per-visitor table is swept when it passes 10,000 entries, and visitors refused at the daily cap aren't stored.
@@ -82,9 +83,10 @@ Grading has three layers:
 `anthropic` (model calls), `fastapi` + `uvicorn` (site), `pyyaml` (profile), `httpx` (FastAPI's TestClient), `pytest`, `ruff`. See `requirements.txt`.
 
 ## 11. Deployment
-Railway, one service (`web` in project `personal-site`), live at https://web-production-31eadd91.up.railway.app. Railpack builds it; its start command is in `railpack.json` (Railpack does not read `railway.json`'s), and `railway.json` keeps the health check and restart policy. Start: `uvicorn web.app:app --host 0.0.0.0 --port $PORT`. Health check `/health`. Secrets, set as Railway variables: `ANTHROPIC_API_KEY`, and `CHAT_SIGNING_KEY` (any long random string) so conversations survive a redeploy.
+Railway, one service (`web` in project `personal-site`), live at https://web-production-31eadd91.up.railway.app. Railpack builds it; its start command is in `railpack.json` (Railpack does not read `railway.json`'s), and `railway.json` keeps only the health check and restart policy. Start: `uvicorn web.app:app --host 0.0.0.0 --port $PORT`. Health check `/health`. Secrets, set as Railway variables: `ANTHROPIC_API_KEY`, and `CHAT_SIGNING_KEY` (any long random string) so conversations survive a redeploy.
 
 ## 12. Known limits
 - The rule checks in the eval are regexes; a reply can pass while being subtly wrong, or fail while being fine. That is why every reply gets a human verdict.
-- Limits reset on restart and a visitor can spoof `X-Forwarded-For`; the daily total cap is the backstop.
+- Limits reset on restart. The visitor is the rightmost `X-Forwarded-For` entry, on the assumption that Railway's edge appends it. That assumption isn't verified against Railway's documentation; the daily total cap is the backstop either way.
+- A redeploy showed about a minute of 502s while the new instance booted.
 - The bot can only be as honest as the profile.

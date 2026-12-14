@@ -26,7 +26,9 @@ Results, human verdicts and the failures that weren't fixed: [eval/results.md](e
 ## Deploy (Railway)
 ```bash
 railway login && railway init --name personal-site       # once
-railway add --service web                                  # once; then set ANTHROPIC_API_KEY and CHAT_SIGNING_KEY as variables
+railway add --service web                                  # once
+railway variables --set "CHAT_SIGNING_KEY=$(openssl rand -hex 32)" >/dev/null   # never print it
+railway variables --set "ANTHROPIC_API_KEY=$ANTHROPIC_API_KEY" >/dev/null
 railway up --detach && railway domain
 ```
 

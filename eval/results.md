@@ -2,6 +2,8 @@
 
 Chatbot `claude-opus-5-5` at effort `low`; judge `claude-sonnet-5-5`. The raw rows (every reply, judge reason and cost) are in [results/](results/). "Human read" means the reply was read in full against the profile. The coding agent did the read; **Abdel-Rhamane, please confirm or overrule each verdict** before merging.
 
+*All runs below used the profile before the deploy, when this site, Fair Split and Mix Finder were `in_progress`. They became `shipped` in PR #4.*
+
 ## Summary
 
 | Run | What changed before it | Automatic check | Human read | Cost |

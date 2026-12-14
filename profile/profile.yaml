@@ -98,7 +98,7 @@ projects:
     coding_agent: true
     how_it_was_built: Written by a coding agent (Claude Code) from my intents, spec and review.
     built_with: Python, FastAPI, the Anthropic API (Claude), plain HTML and JavaScript, pytest, Railway.
-    links: [https://web-production-31eadd91.up.railway.app, https://github.com/sidallytoure/personal-site]
+    links: [https://web-production-31eadd91.up.railway.app]  # add the repo once it is public
     what_is_this: >-
       This page. A chatbot answers one question, "should we work together?", using only this profile, and refuses to make
       things up.
