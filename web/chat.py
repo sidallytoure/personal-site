@@ -1,0 +1,143 @@
+"""One chat turn against the Anthropic API, with the limits from intent 03."""
+
+import hashlib
+import hmac
+import json
+import os
+import secrets
+import threading
+import time
+from collections import defaultdict, deque
+from dataclasses import dataclass, field
+
+import anthropic
+
+from web import profile as profile_mod
+from web.prompt import system_prompt
+
+MODEL = os.environ.get("CHAT_MODEL", "claude-opus-5-5")
+EFFORT = os.environ.get("CHAT_EFFORT", "low")
+MAX_TOKENS = 2048
+MAX_MESSAGE_CHARS = 1000
+MAX_TURNS = 12  # messages in one conversation, both roles
+
+# Assistant turns come back from the browser, so each one carries an HMAC over the conversation up to and including it.
+# A visitor can't put words in the bot's mouth. Set CHAT_SIGNING_KEY so conversations survive a restart.
+SIGNING_KEY = (os.environ.get("CHAT_SIGNING_KEY") or "").encode() or secrets.token_bytes(32)
+MAX_VISITORS_TRACKED = 10_000
+
+UNAVAILABLE = "The chatbot is unavailable right now. Please try again later, or reach Abdel-Rhamane through the contact on this page."
+DECLINED = "I can't help with that one. Ask me about Abdel-Rhamane's projects, skills, or whether you should work together."
+
+
+class ChatError(ValueError):
+    """A problem with the visitor's request; the message is safe to show."""
+
+
+def sign(conversation: list[dict]) -> str:
+    """HMAC of the conversation so far (roles and text only), ending with an assistant reply."""
+    payload = json.dumps([[m["role"], m["content"]] for m in conversation], separators=(",", ":"), ensure_ascii=False)
+    return hmac.new(SIGNING_KEY, payload.encode(), hashlib.sha256).hexdigest()
+
+
+def validate(messages: list) -> list[dict]:
+    if not isinstance(messages, list) or not messages:
+        raise ChatError("Send at least one message.")
+    if len(messages) > MAX_TURNS:
+        raise ChatError(f"This conversation is long. Reload the page to start a new one (limit: {MAX_TURNS} messages).")
+    clean = []
+    for i, m in enumerate(messages):
+        if not isinstance(m, dict) or m.get("role") not in ("user", "assistant") or not isinstance(m.get("content"), str):
+            raise ChatError("Each message needs a role (user or assistant) and text content.")
+        text = m["content"].strip()
+        if not text:
+            raise ChatError("Messages can't be empty.")
+        if len(text) > MAX_MESSAGE_CHARS:
+            raise ChatError(f"Please keep each message under {MAX_MESSAGE_CHARS} characters.")
+        expected = "user" if i % 2 == 0 else "assistant"
+        if m["role"] != expected:
+            raise ChatError("Messages must alternate, starting with the visitor.")
+        clean.append({"role": m["role"], "content": text})
+        if m["role"] == "assistant" and not hmac.compare_digest(str(m.get("sig", "")), sign(clean)):
+            raise ChatError("This conversation can't be continued. Reload the page to start a new one.")
+    if clean[-1]["role"] != "user":
+        raise ChatError("The last message must be the visitor's.")
+    return clean
+
+
+@dataclass
+class Limits:
+    """In-memory limits. They reset on restart (a known limit, see spec.md)."""
+
+    per_minute: int = int(os.environ.get("CHAT_PER_MINUTE", "6"))
+    per_day_per_visitor: int = int(os.environ.get("CHAT_PER_VISITOR_DAY", "40"))
+    per_day_total: int = int(os.environ.get("CHAT_PER_DAY", "300"))
+    _visitor: dict = field(default_factory=lambda: defaultdict(deque))
+    _total: deque = field(default_factory=deque)
+    _lock: threading.Lock = field(default_factory=threading.Lock)
+
+    def check(self, visitor: str, now: float | None = None) -> str | None:
+        """Record a request; return a reason if it must be refused."""
+        now = time.time() if now is None else now
+        day = now - 86400
+        with self._lock:
+            while self._total and self._total[0] < day:
+                self._total.popleft()
+            if len(self._visitor) > MAX_VISITORS_TRACKED:  # spoofed X-Forwarded-For values must not grow memory forever
+                for key in [k for k, v in self._visitor.items() if not v or v[-1] < day]:
+                    del self._visitor[key]
+            hits = self._visitor[visitor]
+            while hits and hits[0] < day:
+                hits.popleft()
+            if len(self._total) >= self.per_day_total:
+                if not hits:
+                    del self._visitor[visitor]
+                return "The chatbot has reached its daily limit. Please come back tomorrow."
+            if len(hits) >= self.per_day_per_visitor:
+                return "You've reached today's question limit. Please come back tomorrow."
+            if sum(1 for t in hits if t > now - 60) >= self.per_minute:
+                return "That's a lot of questions at once. Please wait a minute."
+            hits.append(now)
+            self._total.append(now)
+            return None
+
+
+def _client() -> anthropic.Anthropic:
+    return anthropic.Anthropic(timeout=60.0, max_retries=1)
+
+
+def answer(messages: list[dict], client=None, profile: dict | None = None) -> dict:
+    """Return {"reply": str, "usage": {...}} or {"reply": UNAVAILABLE, "error": kind}. Never raises for API problems."""
+    profile = profile or profile_mod.load()
+    system = system_prompt(profile)
+    try:
+        client = client or _client()
+        response = client.beta.messages.create(
+            model=MODEL,
+            max_tokens=MAX_TOKENS,
+            system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
+            messages=messages,
+            output_config={"effort": EFFORT},
+            betas=["server-side-fallback-2026-07-01"],
+            fallbacks="default",
+        )
+    except anthropic.RateLimitError:
+        return {"reply": UNAVAILABLE, "error": "rate_limited"}
+    except anthropic.APIStatusError as e:
+        return {"reply": UNAVAILABLE, "error": f"api_status_{e.status_code}"}
+    except (anthropic.APIConnectionError, anthropic.AnthropicError):
+        return {"reply": UNAVAILABLE, "error": "connection"}
+    if response.stop_reason == "refusal":
+        return {"reply": DECLINED, "error": "refusal", "usage": _usage(response)}
+    text = "".join(b.text for b in response.content if getattr(b, "type", None) == "text").strip()
+    if not text:
+        return {"reply": UNAVAILABLE, "error": f"empty_{response.stop_reason}", "usage": _usage(response)}
+    return {"reply": text, "usage": _usage(response), "model": getattr(response, "model", MODEL)}
+
+
+def _usage(response) -> dict:
+    u = getattr(response, "usage", None)
+    if u is None:
+        return {}
+    keys = ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")
+    return {k: getattr(u, k, 0) or 0 for k in keys}

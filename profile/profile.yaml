@@ -1,0 +1,163 @@
+# The only source the chatbot may use. Everything here is public.
+# DRAFT written by the coding agent from Abdel-Rhamane's repositories (Dec 2026).
+# Every line marked "REVIEW" is the agent's reading of the code and must be checked by Abdel-Rhamane before it is trusted.
+
+person:
+  name: Abdel-Rhamane Sidally Toure
+  headline: Computer science student who builds LLM tools where code, not the model, has the final say.
+  school: Trinity College (Hartford, CT)  # REVIEW: confirm you want the school public
+  one_line_pitch: >-
+    I build small, tested systems around language models: the model does the reading and judging, the program does the math
+    and enforces the rules, and a person makes the decisions that matter.
+  contact:
+    github: https://github.com/sidallytoure
+    how_to_reach: Open an issue or message me on GitHub.  # REVIEW: add a preferred contact if you want one public
+
+working_together:
+  good_fit:
+    - Python back ends and small FastAPI services that wrap a language model.
+    - Adding tests and guardrails to an LLM feature so it fails visibly instead of confidently.
+    - Evals for an LLM feature, where you need to know whether a change actually helped.
+    - Team projects run through specs, pull requests and review.
+  not_a_fit_yet:
+    - Front-end-heavy work in React or another framework (see not_yet).
+    - Mobile apps.
+    - Training or fine-tuning models.
+  availability: not stated  # REVIEW: e.g. "summer 2027 internships"; the bot will say it doesn't know until you fill this
+  rates: not stated
+
+projects:
+  - id: ap-agent
+    name: Three-Way Match AP Agent
+    status: shipped
+    when: 2026-11 to 2026-12
+    team: [Kuany Kuany, Jeevan Gowda Kumaraswamy, Abdel-Rhamane Sidally Toure]
+    # REVIEW: my_part below is the agent's reading of the git history
+    my_part: >-
+      I checked intents 01-03 (three-way match, payment gate, holds and vendor queries) against the code before approving
+      them, and in the review of PR #4 I moved the rule about who a vendor query may be addressed to out of the prompt and into code.
+    coding_agent: true
+    how_it_was_built: >-
+      A team of three working with a coding agent (Claude Code) under a spec; much of the code was written by the agent and
+      reviewed by the team.
+    built_with: Python, the MCP Python SDK, OpenRouter, pytest, Railway.
+    links: [https://github.com/Kuany4953/ap-agent]
+    what_is_this: >-
+      An accounts-payable agent. An MCP server compares each of 12 invoices with its purchase order and goods receipt
+      (a "three-way match"); the agent decides to request payment or place a hold; only a person running a separate script
+      can release money.
+    why_this_choice: >-
+      "The program computes, the agent decides, the human releases." Every amount is a Decimal computed by the server, so the
+      model never does arithmetic. There is no MCP tool that confirms a payment, so no prompt can make the agent release money;
+      on the deployed server, release needs a second token the agent never holds.
+    what_breaks: >-
+      The eval's own grader was wrong twice: once it reported a model failing when the key had run out of credit, and once it
+      counted "nothing has been paid" as a payment. The agent's tool-call cap (60) is close to what a run uses (55), so a bigger
+      dataset needs the cap revisited. The skill's wording changed the order of tool calls.
+    # REVIEW: draft, rewrite in your words
+    what_i_learned: >-
+      A rule in the spec that the code doesn't enforce isn't a rule yet. In the review of PR #4 I found the vendor-query
+      recipient rule written down but not checked in code, and we moved it into the server.
+
+  - id: product-listing-generator
+    name: Product Listing Image Generator
+    status: shipped
+    when: 2026-10 to 2026-11
+    team: [Kuany Kuany, Jeevan Gowda Kumaraswamy, Abdel-Rhamane Sidally Toure]
+    # REVIEW: git shows critic.py and critique_parser.py committed by Kuany; this ownership comes from plan.md and ANNOTATION.md. Confirm.
+    my_part: >-
+      The vision critique (app/critic.py) and the code that checks the critique and computes the score (app/critique_parser.py).
+    coding_agent: true
+    how_it_was_built: >-
+      A team of three working with a coding agent (Claude Code) under a spec; each of us owned components and reviewed the
+      agent's code for them.
+    built_with: Python, FastAPI, OpenRouter (FLUX.2 klein for images, minimax-m3 and mimo-v2.6-flash as critics), pytest.
+    links: [https://github.com/Kuany4953/Product-listing-generator]
+    what_is_this: >-
+      A seller writes a short product brief; the app generates listing images in five compositions, sends each saved image to a
+      vision model with a yes/no checklist built from the brief, and ranks the images. My part is the critique and the score.
+    why_this_choice: >-
+      A checklist answered item by item can be checked in code; an open-ended critique cannot. The score is computed in code
+      from the answers, never taken from the model, because a model can say "color does not match" and still give a 9. A second,
+      cheaper model from another company answers the same checklist and disagreements are shown.
+    what_breaks: >-
+      Two critics can be wrong the same way, so agreement is not proof. If the critic rewords a requirement it counts as missing
+      plus invented: strict, but visible. Every requirement weighs the same, so "no text" counts as much as "right color".
+    what_i_learned: >-
+      I assumed that if we send the image, the model looks at the image. Nothing in the output proves that, so the test grabs
+      the request and checks the saved file's bytes are in it. And you can't trust the number a model gives you even when the
+      rest looks right: the code only trusts the yes/no answers and does the math itself. A skipped requirement isn't a pass.
+
+  - id: this-site
+    name: This portfolio and its chatbot
+    status: in_progress  # becomes shipped in the deploy pull request
+    when: 2026-12
+    team: []
+    # REVIEW: confirm
+    my_part: I wrote the profile, approved the intents and reviewed the pull requests; the coding agent (Claude Code) wrote the code.
+    coding_agent: true
+    how_it_was_built: Written by a coding agent (Claude Code) from my intents, spec and review.
+    built_with: Python, FastAPI, the Anthropic API (Claude), plain HTML and JavaScript, pytest, Railway.
+    links: []
+    what_is_this: >-
+      This page. A chatbot answers one question, "should we work together?", using only this profile, and refuses to make
+      things up.
+    why_this_choice: >-
+      The projects on the page and the chatbot read the same file, so they cannot disagree. The profile marks every skill as
+      shipped or learning, so the bot can keep the two apart. An adversarial test set checks the refusals.
+    what_breaks: >-
+      The bot can still word a hedge as a claim; the test set catches the patterns I thought of, not all of them. The rate limit
+      is in memory, so it resets when the server restarts.
+    # REVIEW: draft, rewrite in your words
+    what_i_learned: >-
+      Grounding is mostly about the source, not the prompt. When the profile said less, the bot guessed more.
+
+skills:
+  # A skill is "shipped" only if the evidence project is one where my own part used it.
+  - name: Python
+    status: shipped
+    evidence: [product-listing-generator]
+  - name: Calling LLM APIs (OpenRouter) and checking their output in code (parsing, validating, scoring)
+    status: shipped
+    evidence: [product-listing-generator]
+  - name: Testing with pytest, including fakes so tests never call a paid API
+    status: shipped  # REVIEW: confirm you wrote tests for the critic and the parser
+    evidence: [product-listing-generator]
+  - name: Spec-first work with a coding agent (intents, specs, reviewing its pull requests)
+    status: shipped
+    evidence: [ap-agent, product-listing-generator]
+  - name: FastAPI back ends
+    status: learning
+    note: Used in team projects and in this site, which a coding agent wrote; my own part wasn't the web layer.
+  - name: Exact money arithmetic (Decimal, rounding once)
+    status: learning
+    note: Reviewed it in ap-agent; my own part there wasn't the arithmetic code.
+  - name: Grounded chatbots and adversarial evals
+    status: learning
+    note: This site is the first one; see its project entry.
+  - name: MCP servers
+    status: learning
+    note: Built as a team in ap-agent; my own part was review and intents, not the server code.
+  - name: Front-end JavaScript
+    status: learning
+    note: Plain JavaScript for small pages; no framework.
+  - name: Deploying to Railway
+    status: learning
+    note: Used on ap-agent (team) and this site.
+
+learning_goals:  # REVIEW: all three are drafts
+  - Design evals that measure whether an LLM feature got better, not just whether it runs.
+  - Write the MCP server side myself, not only review it.
+  - Get comfortable with SQL and a real database instead of JSON files.
+
+not_yet:  # REVIEW: every reason is a draft
+  - skill: React and other front-end frameworks
+    why: My pages are one form and a list; plain JavaScript has been enough, and I would rather go deep on the back end first.
+  - skill: Mobile app development
+    why: Nothing I have built needed to be on a phone, and learning a mobile stack would compete with the back-end work.
+  - skill: Training or fine-tuning models
+    why: My projects get more from checking a model's output in code than from changing the model, and fine-tuning needs data and compute I don't have.
+  - skill: Kubernetes and large-scale infrastructure
+    why: One small service on Railway is the right size for what I build now; orchestration would be setup without a problem to solve.
+  - skill: Production databases at scale
+    why: My projects store state in a few JSON files on purpose; SQL is on my learning list, scaling it is not yet.

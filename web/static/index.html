@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abdel-Rhamane Sidally Toure</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <nav class="top"><a href="#projects">Projects</a><a href="#skills">Skills</a><a href="#not-yet">Not yet</a></nav>
+  <h1 id="name">Abdel-Rhamane Sidally Toure</h1>
+  <p class="lede" id="headline"></p>
+  <p id="pitch"></p>
+  <p class="small" id="contact"></p>
+
+  <section class="chat" aria-labelledby="chat-title">
+    <h2 id="chat-title">Should we work together? Ask.</h2>
+    <p class="small">This chatbot answers only from the profile on this page. When the profile doesn't say, it tells you so instead of guessing.</p>
+    <div class="chips" id="chips">
+      <button type="button">Should we work together on an LLM back end?</button>
+      <button type="button">What has he actually shipped?</button>
+      <button type="button">What is he still learning?</button>
+      <button type="button">Can he build a React front end?</button>
+    </div>
+    <div class="log" id="log" aria-live="polite"></div>
+    <form class="ask" id="ask">
+      <input id="question" maxlength="1000" autocomplete="off" placeholder="Ask about projects, skills, or fit…" aria-label="Your question">
+      <button class="primary" id="send" type="submit">Ask</button>
+    </form>
+  </section>
+
+  <h2 id="projects">Projects</h2>
+  <div id="project-list"></div>
+
+  <h2 id="skills">Skills</h2>
+  <div class="cols">
+    <div class="card"><h3>Shipped</h3><p class="small">Used in a project on this page.</p><ul class="plain" id="skills-shipped"></ul></div>
+    <div class="card"><h3>Still learning</h3><p class="small">Not yet shipped on my own.</p><ul class="plain" id="skills-learning"></ul></div>
+  </div>
+  <div class="card"><h3>Learning goals</h3><ul class="plain" id="goals"></ul></div>
+
+  <h2 id="not-yet">Not yet</h2>
+  <p class="small">Skills I've deliberately not prioritized, and why.</p>
+  <div class="card"><table><tbody id="not-yet-list"></tbody></table></div>
+
+
+  <footer>Everything on this page, and everything the chatbot knows, comes from one file: <code>profile/profile.yaml</code>.</footer>
+</main>
+<script src="/static/site.js"></script>
+</body>
+</html>
