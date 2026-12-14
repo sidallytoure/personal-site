@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 
 from fastapi import FastAPI, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -51,15 +52,16 @@ async def post_chat(request: Request):
         messages = chat.validate(body.get("messages") if isinstance(body, dict) else None)
     except chat.ChatError as e:
         return JSONResponse({"error": str(e)}, status_code=400)
+    if app.state.answer is chat.answer and not os.environ.get("ANTHROPIC_API_KEY"):
+        return JSONResponse({"reply": chat.UNAVAILABLE}, status_code=503)
     refused = app.state.limits.check(visitor_id(request))
     if refused:
         return JSONResponse({"error": refused}, status_code=429)
-    if app.state.answer is chat.answer and not os.environ.get("ANTHROPIC_API_KEY"):
-        return JSONResponse({"reply": chat.UNAVAILABLE}, status_code=503)
-    result = app.state.answer(messages)
+    result = await run_in_threadpool(app.state.answer, messages)  # the SDK is synchronous; don't block other visitors
     if result.get("error"):
         log.warning("chat error: %s", result["error"])  # the kind only; never the key or the visitor's text
-    return {"reply": result["reply"]}
+        return {"reply": result["reply"]}  # no signature: a failed turn can't become part of the conversation
+    return {"reply": result["reply"], "sig": chat.sign(messages + [{"role": "assistant", "content": result["reply"]}])}
 
 
 if __name__ == "__main__":

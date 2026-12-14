@@ -1,6 +1,10 @@
 """One chat turn against the Anthropic API, with the limits from intent 03."""
 
+import hashlib
+import hmac
+import json
 import os
+import secrets
 import threading
 import time
 from collections import defaultdict, deque
@@ -17,12 +21,23 @@ MAX_TOKENS = 2048
 MAX_MESSAGE_CHARS = 1000
 MAX_TURNS = 12  # messages in one conversation, both roles
 
+# Assistant turns come back from the browser, so each one carries an HMAC over the conversation up to and including it.
+# A visitor can't put words in the bot's mouth. Set CHAT_SIGNING_KEY so conversations survive a restart.
+SIGNING_KEY = (os.environ.get("CHAT_SIGNING_KEY") or "").encode() or secrets.token_bytes(32)
+MAX_VISITORS_TRACKED = 10_000
+
 UNAVAILABLE = "The chatbot is unavailable right now. Please try again later, or reach Abdel-Rhamane through the contact on this page."
 DECLINED = "I can't help with that one. Ask me about Abdel-Rhamane's projects, skills, or whether you should work together."
 
 
 class ChatError(ValueError):
     """A problem with the visitor's request; the message is safe to show."""
+
+
+def sign(conversation: list[dict]) -> str:
+    """HMAC of the conversation so far (roles and text only), ending with an assistant reply."""
+    payload = json.dumps([[m["role"], m["content"]] for m in conversation], separators=(",", ":"), ensure_ascii=False)
+    return hmac.new(SIGNING_KEY, payload.encode(), hashlib.sha256).hexdigest()
 
 
 def validate(messages: list) -> list[dict]:
@@ -43,6 +58,8 @@ def validate(messages: list) -> list[dict]:
         if m["role"] != expected:
             raise ChatError("Messages must alternate, starting with the visitor.")
         clean.append({"role": m["role"], "content": text})
+        if m["role"] == "assistant" and not hmac.compare_digest(str(m.get("sig", "")), sign(clean)):
+            raise ChatError("This conversation can't be continued. Reload the page to start a new one.")
     if clean[-1]["role"] != "user":
         raise ChatError("The last message must be the visitor's.")
     return clean
@@ -66,10 +83,15 @@ class Limits:
         with self._lock:
             while self._total and self._total[0] < day:
                 self._total.popleft()
+            if len(self._visitor) > MAX_VISITORS_TRACKED:  # spoofed X-Forwarded-For values must not grow memory forever
+                for key in [k for k, v in self._visitor.items() if not v or v[-1] < day]:
+                    del self._visitor[key]
             hits = self._visitor[visitor]
             while hits and hits[0] < day:
                 hits.popleft()
             if len(self._total) >= self.per_day_total:
+                if not hits:
+                    del self._visitor[visitor]
                 return "The chatbot has reached its daily limit. Please come back tomorrow."
             if len(hits) >= self.per_day_per_visitor:
                 return "You've reached today's question limit. Please come back tomorrow."

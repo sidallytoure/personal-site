@@ -1,4 +1,5 @@
 // Renders the profile and runs the chat. All text goes in with textContent, never innerHTML.
+const safeHref = (url) => (/^(https?:\/\/|\/)/.test(url) ? url : "#");
 const el = (tag, props = {}, ...children) => {
   const node = document.createElement(tag);
   Object.assign(node, props);
@@ -8,10 +9,12 @@ const el = (tag, props = {}, ...children) => {
 
 async function renderProfile() {
   const p = await (await fetch("/api/profile")).json();
+  document.getElementById("name").textContent = p.person.name;
+  document.title = p.person.name;
   document.getElementById("headline").textContent = p.person.headline;
   document.getElementById("pitch").textContent = p.person.one_line_pitch;
   const contact = document.getElementById("contact");
-  contact.append(el("a", { href: p.person.contact.github, textContent: "GitHub" }), " · " + p.person.contact.how_to_reach);
+  contact.append(el("a", { href: safeHref(p.person.contact.github), textContent: "GitHub" }), " · " + p.person.contact.how_to_reach);
 
   const questions = [["what_is_this", "What is this?"], ["why_this_choice", "Why this choice?"],
                      ["what_breaks", "What breaks?"], ["what_i_learned", "What did I learn?"]];
@@ -20,13 +23,15 @@ async function renderProfile() {
     const meta = el("div", { className: "meta" },
       el("span", { className: "badge " + pr.status, textContent: pr.status.replace("_", " ") }),
       el("span", { className: "badge", textContent: pr.team && pr.team.length ? "team project" : "solo" }),
+      ...(pr.coding_agent ? [el("span", { className: "badge", textContent: "built with a coding agent" })] : []),
       el("span", { className: "badge", textContent: pr.when }));
     const card = el("div", { className: "card" }, el("h3", { textContent: pr.name }), meta,
-      el("p", { className: "small", textContent: "My part: " + pr.my_part }));
+      el("p", { className: "small", textContent: "My part: " + pr.my_part }),
+      el("p", { className: "small", textContent: "How it was built: " + pr.how_it_was_built }));
     for (const [key, label] of questions) {
       card.append(el("details", {}, el("summary", { textContent: label }), el("p", { textContent: pr[key] })));
     }
-    for (const link of pr.links || []) card.append(el("a", { href: link, textContent: link, className: "small" }), " ");
+    for (const link of pr.links || []) card.append(el("a", { href: safeHref(link), textContent: link, className: "small" }), " ");
     list.append(card);
   }
   for (const s of p.skills) {
@@ -67,7 +72,7 @@ async function ask(question) {
     pending.remove();
     if (data.reply) {
       bubble(data.reply, "bot");
-      if (res.ok) history.push({ role: "user", content: question }, { role: "assistant", content: data.reply });
+      if (data.sig) history.push({ role: "user", content: question }, { role: "assistant", content: data.reply, sig: data.sig });
     } else {
       bubble(data.error || "Something went wrong.", "error");
     }
