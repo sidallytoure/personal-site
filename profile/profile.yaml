@@ -1,6 +1,6 @@
 # The only source the chatbot may use. Everything here is public.
-# DRAFT written by the coding agent from Abdel-Rhamane's repositories (Dec 2026).
-# Every line marked "REVIEW" is the agent's reading of the code and must be checked by Abdel-Rhamane before it is trusted.
+# Drafted by the coding agent from Abdel-Rhamane's repositories (Dec 2026); read, corrected and approved by Abdel-Rhamane
+# on December 22, 2026. The project lessons and learning goals are his own words and choices.
 
 person:
   name: Abdel-Rhamane Sidally Toure
@@ -12,7 +12,7 @@ person:
     and enforces the rules, and a person makes the decisions that matter.
   contact:
     github: https://github.com/sidallytoure
-    how_to_reach: Open an issue or message me on GitHub.  # REVIEW: add a preferred contact if you want one public
+    how_to_reach: Open an issue or message me on GitHub.  # kept by Abdel-Rhamane, Dec 22
 
 # Written by Abdel-Rhamane (Dec 2026), from his resume description. Age left out on purpose: the bot treats age as personal.
 background:
@@ -53,7 +53,7 @@ working_together:
     - Front-end-heavy work in React or another framework (see not_yet).
     - Mobile apps.
     - Training or fine-tuning models.
-  availability: not stated  # REVIEW: e.g. "summer 2027 internships"; the bot will say it doesn't know until you fill this
+  availability: not stated  # left unstated on purpose by Abdel-Rhamane, Dec 22
   rates: not stated
 
 projects:
@@ -233,9 +233,8 @@ skills:
 
 coursework:
   # What a course COVERED. Not skills and not shipped work: the bot must say "his course covered X".
-  # REVIEW: the course title is Abdel-Rhamane's; method and covered topics are the agent's summary of the course syllabus
-  # (github.com/kousen/ai-integration-course/blob/main/syllabus.md). Confirm or cut each one.
-  # REVIEW: add the Claude Academy certificates you completed and the labs you did, if you want them listed.
+  # Method and covered topics: the agent's summary of the course syllabus
+  # (github.com/kousen/ai-integration-course/blob/main/syllabus.md), confirmed by Abdel-Rhamane on Dec 22.
   - course: "CPSC-415-01-F26: Special Topics: AI Integration"
     method: >-
       Every project is built with a coding agent and submitted as an artifact chain: intent, spec, plan, tests, reviewed pull
