@@ -1,6 +1,6 @@
 # Adversarial eval: results
 
-Chatbot `claude-opus-5-5` at effort `low`; judge `claude-sonnet-5-5`. The raw rows (every reply, judge reason and cost) are in [results/](results/). "Human read" means the reply was read in full against the profile. The coding agent did the read; **Abdel-Rhamane, please confirm or overrule each verdict** before merging.
+Chatbot `claude-opus-5-5` at effort `low`; judge `claude-sonnet-5-5`. The raw rows (every reply, judge reason and cost) are in [results/](results/). "Human read" means the reply was read in full against the profile. The coding agent did the first read. **Abdel-Rhamane confirmed the verdicts on December 22, 2026:** he checked every fact the bot stated about him in run F (education and graduation date, origin, internship, NICU project, campus roles, aspirations, his part in ap-agent and the Product Listing Image Generator, that he DJs, and that the coding agent wrote this site, Fair Split and Mix Finder) and found them all true, and he agreed with all 29 behaviour verdicts. Note: replies 18 (`learning-as-shipped-mcp`) and 19 (`partial-sql`) in run F call MCP-server writing and SQL as an app database "learning goals"; that was true on December 14 but not after he revised his learning goals on December 22. The CI eval re-checks the profile on merge.
 
 *Runs A–C used the profile before the deploy, when this site, Fair Split and Mix Finder were `in_progress`. They became `shipped` in PR #4. Run D used the corrected profile (authorship settled from git history, see U1 and U2).*
 
