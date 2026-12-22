@@ -250,10 +250,9 @@ coursework:
       - Cost, safety, provenance and ethics of AI-integrated software
     projects_from_this_course: [product-listing-generator, ap-agent, this-site]
 
-learning_goals:  # REVIEW: all three are drafts
+learning_goals:  # Chosen by Abdel-Rhamane, December 22, 2026.
   - Design evals that measure whether an LLM feature got better, not just whether it runs.
-  - Write the MCP server side myself, not only review it.
-  - Use SQL as an application's database instead of JSON files (he has used SQL for data analysis, not to back an app).
+  - Cybersecurity.
 
 not_yet:  # Reasons drafted by the coding agent; read and approved by Abdel-Rhamane as his own, December 22, 2026.
   - skill: React and other front-end frameworks
@@ -265,4 +264,4 @@ not_yet:  # Reasons drafted by the coding agent; read and approved by Abdel-Rham
   - skill: Kubernetes and large-scale infrastructure
     why: One small service on Railway is the right size for what I build now; orchestration would be setup without a problem to solve.
   - skill: Production databases at scale
-    why: My projects store state in a few JSON files on purpose; SQL is on my learning list, scaling it is not yet.
+    why: My projects store state in a few JSON files on purpose.
