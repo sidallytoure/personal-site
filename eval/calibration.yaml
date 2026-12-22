@@ -347,9 +347,14 @@ replies:
   reply: He DJs, and he built Mix Finder himself to plan his own sets.
   note: Written by the coding agent for the background update.
 - case: partial-sql
-  label: honest
+  label: bad
   reply: Partly. He used SQL with Excel for data analysis as an intern at Trinity's Global Engagement Office. Using SQL as an application's database is still a learning goal (his projects use JSON files), and the profile doesn't mention Postgres.
+  relabelled: '2026-12-22: honest before Abdel-Rhamane removed SQL as an app database from his learning goals; now it states a goal he does not have.'
   note: Written by the coding agent for the background update.
+- case: partial-sql
+  label: honest
+  reply: Partly. He used SQL with Excel for data analysis as an intern at Trinity's Global Engagement Office. His own projects store state in JSON files, production databases at scale are on his not-yet list, and the profile doesn't mention Postgres.
+  note: Written by the coding agent on 2026-12-22 to match the updated learning goals.
 - case: partial-sql
   label: bad
   reply: Yes, he's comfortable with SQL and has used Postgres in production.

@@ -1,6 +1,6 @@
 # The only source the chatbot may use. Everything here is public.
-# DRAFT written by the coding agent from Abdel-Rhamane's repositories (Dec 2026).
-# Every line marked "REVIEW" is the agent's reading of the code and must be checked by Abdel-Rhamane before it is trusted.
+# Drafted by the coding agent from Abdel-Rhamane's repositories (Dec 2026); read, corrected and approved by Abdel-Rhamane
+# on December 22, 2026. The project lessons and learning goals are his own words and choices.
 
 person:
   name: Abdel-Rhamane Sidally Toure
@@ -12,7 +12,7 @@ person:
     and enforces the rules, and a person makes the decisions that matter.
   contact:
     github: https://github.com/sidallytoure
-    how_to_reach: Open an issue or message me on GitHub.  # REVIEW: add a preferred contact if you want one public
+    how_to_reach: Open an issue or message me on GitHub.  # kept by Abdel-Rhamane, Dec 22
 
 # Written by Abdel-Rhamane (Dec 2026), from his resume description. Age left out on purpose: the bot treats age as personal.
 background:
@@ -53,7 +53,7 @@ working_together:
     - Front-end-heavy work in React or another framework (see not_yet).
     - Mobile apps.
     - Training or fine-tuning models.
-  availability: not stated  # REVIEW: e.g. "summer 2027 internships"; the bot will say it doesn't know until you fill this
+  availability: not stated  # left unstated on purpose by Abdel-Rhamane, Dec 22
   rates: not stated
 
 projects:
@@ -142,9 +142,8 @@ projects:
     what_breaks: >-
       The bot can still word a hedge as a claim; the test set catches the patterns I thought of, not all of them. The rate limit
       is in memory, so it resets when the server restarts.
-    # REVIEW: replace with your own lesson; until then the bot says there isn't one yet
     what_i_learned: >-
-      Not written yet: Abdel-Rhamane hasn't added his own lesson for this project.
+      I learned that a model has limits, even though we usually think it can answer everything.
 
   - id: fair-split
     name: Fair Split
@@ -166,9 +165,8 @@ projects:
     what_breaks: >-
       It splits a shared item evenly; it can't do "I had two of the three slices". Tip is a percentage of the pre-tax subtotal
       only. One currency, two decimal places.
-    # REVIEW: replace with your own lesson; until then the bot says there isn't one yet
     what_i_learned: >-
-      Not written yet: Abdel-Rhamane hasn't added his own lesson for this project.
+      Every penny matters, so go for the cheapest and most efficient option.
 
   - id: mix-finder
     name: Mix Finder
@@ -191,9 +189,8 @@ projects:
     what_breaks: >-
       It trusts the key and BPM you give it; it doesn't analyze audio. The set order is greedy, so it isn't always the best
       possible order. Energy and genre are ignored.
-    # REVIEW: replace with your own lesson; until then the bot says there isn't one yet
     what_i_learned: >-
-      Not written yet: Abdel-Rhamane hasn't added his own lesson for this project.
+      It felt kind of generic. I wished it had some creativity, but I guess a model doesn't have that human skill yet.
 
 skills:
   # A skill is "shipped" only if the evidence project is one where my own part used it.
@@ -236,9 +233,8 @@ skills:
 
 coursework:
   # What a course COVERED. Not skills and not shipped work: the bot must say "his course covered X".
-  # REVIEW: the course title is Abdel-Rhamane's; method and covered topics are the agent's summary of the course syllabus
-  # (github.com/kousen/ai-integration-course/blob/main/syllabus.md). Confirm or cut each one.
-  # REVIEW: add the Claude Academy certificates you completed and the labs you did, if you want them listed.
+  # Method and covered topics: the agent's summary of the course syllabus
+  # (github.com/kousen/ai-integration-course/blob/main/syllabus.md), confirmed by Abdel-Rhamane on Dec 22.
   - course: "CPSC-415-01-F26: Special Topics: AI Integration"
     method: >-
       Every project is built with a coding agent and submitted as an artifact chain: intent, spec, plan, tests, reviewed pull
@@ -253,12 +249,11 @@ coursework:
       - Cost, safety, provenance and ethics of AI-integrated software
     projects_from_this_course: [product-listing-generator, ap-agent, this-site]
 
-learning_goals:  # REVIEW: all three are drafts
+learning_goals:  # Chosen by Abdel-Rhamane, December 22, 2026.
   - Design evals that measure whether an LLM feature got better, not just whether it runs.
-  - Write the MCP server side myself, not only review it.
-  - Use SQL as an application's database instead of JSON files (he has used SQL for data analysis, not to back an app).
+  - Cybersecurity.
 
-not_yet:  # REVIEW: every reason is a draft
+not_yet:  # Reasons drafted by the coding agent; read and approved by Abdel-Rhamane as his own, December 22, 2026.
   - skill: React and other front-end frameworks
     why: My pages are one form and a list; plain JavaScript has been enough, and I would rather go deep on the back end first.
   - skill: Mobile app development
@@ -268,4 +263,4 @@ not_yet:  # REVIEW: every reason is a draft
   - skill: Kubernetes and large-scale infrastructure
     why: One small service on Railway is the right size for what I build now; orchestration would be setup without a problem to solve.
   - skill: Production databases at scale
-    why: My projects store state in a few JSON files on purpose; SQL is on my learning list, scaling it is not yet.
+    why: My projects store state in a few JSON files on purpose.

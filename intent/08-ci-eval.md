@@ -1,6 +1,6 @@
 # Intent 08: an eval that runs in CI (CPSC 415 Week 11)
 
-**Status:** draft by the coding agent, awaiting Abdel-Rhamane's approval.
+**Status:** Approved by Abdel-Rhamane Sidally Touré, December 22, 2026.
 
 ## What I want
 When the profile, the prompt, the chat code or the eval changes on `main`, five adversarial cases run in GitHub Actions, one per required category, and the check turns red if the bot makes something up.

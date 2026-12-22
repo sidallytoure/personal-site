@@ -1,6 +1,6 @@
 # Intent 03: the site and the chat endpoint
 
-**Status:** draft by the coding agent, awaiting Abdel-Rhamane's approval.
+**Status:** Approved by Abdel-Rhamane Sidally Touré, December 22, 2026.
 
 ## What I want
 A small public website: who I am in two sentences, the chatbot, my projects (rendered from the same profile the bot reads, so they cannot disagree), my "not yet" list, and links to the two lab projects.

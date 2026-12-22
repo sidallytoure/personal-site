@@ -1,6 +1,6 @@
 # Intent 05: Fair Split (lab project)
 
-**Status:** draft by the coding agent, awaiting Abdel-Rhamane's approval.
+**Status:** Approved by Abdel-Rhamane Sidally Touré, December 22, 2026.
 
 ## What I want
 A bill splitter where the shares add up to the bill **to the cent**, every time. Items can be shared by some people and not others; tax and tip are divided in proportion to what each person ordered.

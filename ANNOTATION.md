@@ -2,7 +2,7 @@
 
 For each component, the four questions: **What is this? Why this choice? What breaks? What did I learn?** After the components comes the correction log: every place the coding agent produced confidently wrong output during the build or the chatbot did during the eval, and how it was caught. Only real events.
 
-*Drafted by the coding agent. Every "What did I learn?" is a draft for Abdel-Rhamane to rewrite in his own words.*
+*The first three answers in each section were drafted by the coding agent. Every "What did I learn?" is written by Abdel-Rhamane in his own words (December 22, 2026).*
 
 ---
 
@@ -14,7 +14,7 @@ For each component, the four questions: **What is this? Why this choice? What br
 
 **What breaks?** The validator checks shape, not truth. A wrong claim in a well-formed profile passes every test, which is why each `# REVIEW` has to be read by a person.
 
-**What did I learn?** *(draft)* The bot's honesty is capped by the profile's. "Availability: not stated" is a fact the bot can use; a missing field is a gap it will be tempted to fill.
+**What did I learn?** Going through my profile, I learned to present myself better, and to highlight the skills and parts of me I most want to show.
 
 ## 2. Grounding prompt (`web/prompt.py`)
 
@@ -24,7 +24,7 @@ For each component, the four questions: **What is this? Why this choice? What br
 
 **What breaks?** Rules are requests to the model, not guarantees. The eval measures how often they hold; `eval/results.md` records where they didn't.
 
-**What did I learn?** *(draft)* "Not yet" and "unknown" are different answers. Only what's in `not_yet` was deliberately skipped; a skill that isn't listed anywhere is just unknown, and the prompt has to say so explicitly or the bot files Rust under "not prioritized".
+**What did I learn?** I learned that a model has limits, even though we usually think it can answer everything.
 
 ## 3. Chat endpoint and limits (`web/chat.py`, `web/app.py`)
 
@@ -34,7 +34,7 @@ For each component, the four questions: **What is this? Why this choice? What br
 
 **What breaks?** Limits are in memory and reset on restart; `X-Forwarded-For` can be spoofed to dodge the per-visitor limit, so the daily total cap is the real ceiling. A visitor can rewrite the assistant turns they send back; the prompt treats all of it as data, but a forged "he said yes earlier" is still sent to the model.
 
-**What did I learn?** *(draft)* The cheapest guard is the one that runs before the model call.
+**What did I learn?** Without limits, it might generate inaccurate answers about me.
 
 ## 4. Fair Split (`labs/fairsplit.py`)
 
@@ -44,7 +44,7 @@ For each component, the four questions: **What is this? Why this choice? What br
 
 **What breaks?** Even split of shared items only; tip on the pre-tax subtotal; one currency.
 
-**What did I learn?** *(draft)* "Exact" also means the right number of decimal places: see correction B2.
+**What did I learn?** Every penny matters, so go for the cheapest and most efficient option.
 
 ## 5. Mix Finder (`labs/mixfinder.py`)
 
@@ -54,7 +54,7 @@ For each component, the four questions: **What is this? Why this choice? What br
 
 **What breaks?** It trusts the keys and BPMs it's given; the greedy set is not always optimal; energy and genre are ignored.
 
-**What did I learn?** *(draft)* Saying which track gets sped up and which slowed down is part of the answer: see correction B3.
+**What did I learn?** It felt kind of generic. I wished it had some creativity, but I guess a model doesn't have that human skill yet.
 
 ## 6. Adversarial eval (`eval/`)
 
@@ -64,7 +64,7 @@ For each component, the four questions: **What is this? Why this choice? What br
 
 **What breaks?** A regex can pass a subtly wrong answer or fail a fine one. The set only covers the attacks I thought of.
 
-**What did I learn?** *(draft)* The grader needed as much testing as the bot. The first regexes would have reported 33 wrong verdicts. After the fix, the three "failures" in the first real run were the grader's mistakes, not the bot's, and the one real failure (U1 in `eval/results.md`) passed every automatic check and was found only by reading the replies.
+**What did I learn?** Train and test the model as much as possible, since it can be wrong, and test it well before the final presentation.
 
 ---
 
@@ -76,7 +76,7 @@ For each component, the four questions: **What is this? Why this choice? What br
 
 **What breaks?** The model can still paraphrase a tool result wrongly. The `require` regexes and the judge (which re-runs the tool) catch that in the eval, but a live visitor would see it. Names typed by visitors go into the model's context, which is why the injection case exists.
 
-**What did I learn?** *(not written yet: Abdel-Rhamane's own words go here)*
+**What did I learn?** Models always seem to be bad at arithmetic, and since it's a very meticulous exercise, I wouldn't let the model do it.
 
 ## 8. CI eval and voice
 
@@ -86,7 +86,7 @@ For each component, the four questions: **What is this? Why this choice? What br
 
 **What breaks?** The CI cases are one sample each, so a flaky reply can turn CI red. Speech recognition needs Chrome or Safari, and in Chrome the audio goes to Google.
 
-**What did I learn?** *(not written yet)*
+**What did I learn?** Voice can be transcribed, evaluated and answered in real time. It felt strange to ask about myself out loud; it was more like talking to myself.
 
 ---
 

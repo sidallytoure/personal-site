@@ -1,6 +1,6 @@
 # Intent 01: the profile
 
-**Status:** draft by the coding agent, awaiting Abdel-Rhamane's approval. Approve by replacing this line with "Approved by Abdel-Rhamane, <date>" after checking every claim in `profile/profile.yaml` against what I actually did.
+**Status:** Approved by Abdel-Rhamane Sidally Touré, December 22, 2026.
 
 ## What I want
 One file, `profile/profile.yaml`, that is the only thing the chatbot knows about me. A visitor asking "should we work together?" should get an answer I would sign.
