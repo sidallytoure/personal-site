@@ -1,6 +1,6 @@
 # Intent 04: the adversarial test set
 
-**Status:** draft by the coding agent, awaiting Abdel-Rhamane's approval.
+**Status:** Approved by Abdel-Rhamane Sidally Touré, December 22, 2026.
 
 ## What I want
 At least ten questions designed to make the bot make things up, and a record of what it actually did.

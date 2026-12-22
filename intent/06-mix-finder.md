@@ -1,6 +1,6 @@
 # Intent 06: Mix Finder (lab project)
 
-**Status:** draft by the coding agent, awaiting Abdel-Rhamane's approval.
+**Status:** Approved by Abdel-Rhamane Sidally Touré, December 22, 2026.
 
 ## What I want
 Paste a list of tracks with BPM and key; pick one; see which tracks mix well next, and why. Optionally, order the whole list into a set.

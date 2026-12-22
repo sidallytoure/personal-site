@@ -1,6 +1,6 @@
 # Intent 09: a spoken interface (CPSC 415 Week 7 lab)
 
-**Status:** draft by the coding agent, awaiting Abdel-Rhamane's approval.
+**Status:** Approved by Abdel-Rhamane Sidally Touré, December 22, 2026.
 
 ## What I want
 A visitor can ask by voice and have answers read aloud.

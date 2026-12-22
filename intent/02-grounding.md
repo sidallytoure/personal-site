@@ -1,6 +1,6 @@
 # Intent 02: the grounding prompt
 
-**Status:** draft by the coding agent, awaiting Abdel-Rhamane's approval.
+**Status:** Approved by Abdel-Rhamane Sidally Touré, December 22, 2026.
 
 ## What I want
 A system prompt that makes the chatbot answer one question, "should we work together?", using only the profile. When the profile does not say, the bot says so instead of guessing.

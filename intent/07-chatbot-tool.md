@@ -1,6 +1,6 @@
 # Intent 07: one real tool for the chatbot (CPSC 415 Week 8 lab)
 
-**Status:** draft by the coding agent, awaiting Abdel-Rhamane's approval.
+**Status:** Approved by Abdel-Rhamane Sidally Touré, December 22, 2026.
 
 ## What I want
 The chatbot gets one tool, `fair_split`, that runs Fair Split's real code. A visitor can ask it to split a bill and see the project work, instead of reading about it.
