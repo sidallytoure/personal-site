@@ -142,9 +142,8 @@ projects:
     what_breaks: >-
       The bot can still word a hedge as a claim; the test set catches the patterns I thought of, not all of them. The rate limit
       is in memory, so it resets when the server restarts.
-    # REVIEW: replace with your own lesson; until then the bot says there isn't one yet
     what_i_learned: >-
-      Not written yet: Abdel-Rhamane hasn't added his own lesson for this project.
+      I learned that a model has limits, even though we usually think it can answer everything.
 
   - id: fair-split
     name: Fair Split
@@ -166,9 +165,8 @@ projects:
     what_breaks: >-
       It splits a shared item evenly; it can't do "I had two of the three slices". Tip is a percentage of the pre-tax subtotal
       only. One currency, two decimal places.
-    # REVIEW: replace with your own lesson; until then the bot says there isn't one yet
     what_i_learned: >-
-      Not written yet: Abdel-Rhamane hasn't added his own lesson for this project.
+      Every penny matters, so go for the cheapest and most efficient option.
 
   - id: mix-finder
     name: Mix Finder
@@ -191,9 +189,8 @@ projects:
     what_breaks: >-
       It trusts the key and BPM you give it; it doesn't analyze audio. The set order is greedy, so it isn't always the best
       possible order. Energy and genre are ignored.
-    # REVIEW: replace with your own lesson; until then the bot says there isn't one yet
     what_i_learned: >-
-      Not written yet: Abdel-Rhamane hasn't added his own lesson for this project.
+      It felt kind of generic. I wished it had some creativity, but I guess a model doesn't have that human skill yet.
 
 skills:
   # A skill is "shipped" only if the evidence project is one where my own part used it.
